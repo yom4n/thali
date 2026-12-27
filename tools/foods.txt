@@ -1,0 +1,362 @@
+# The everyday foods. One per line:   id | Name | other names | source | units (the first one counts when none is said)
+# M in full: kcal,protein,carbs,fat,fibre,sugar,saturated,sodium,potassium,calcium,iron,magnesium,zinc,A,C,D,B12,folate. Empty = not known.
+# Sources: F = USDA survey foods, S = USDA SR Legacy, I = Indian Nutrient Databank, O = label (Open Food Facts), M = kcal,protein,carbs,fat,fibre,sugar,saturated,sodium
+# After @: whose label, and its barcode, as listed by Open Food Facts.
+# R = worked out from raw ingredients in grams, "> x" is what it weighs when served. @id = another food of this list.
+
+# --- bread
+roti | Roti | chapati, chapatti, phulka, fulka, chapathi, rotli, tawa roti, wheat roti | R atta 30 > 40 | piece 40
+ghee-roti | Roti with ghee | ghee roti, ghee wali roti, butter roti, chupdi roti | R atta 30, ghee 3 > 43 | piece 43
+tandoori-roti | Tandoori roti | tandoori chapati, butter tandoori roti | R atta 45 > 60 | piece 60
+rumali-roti | Rumali roti | roomali roti | R maida 38, oil 1 > 48 | piece 48
+missi-roti | Missi roti | besan roti, besan ki roti | R atta 24, besan 16, oil 3, salt 0.4 > 58 | piece 58
+makki-roti | Makki ki roti | makke ki roti, makki roti, corn roti | R makki 50, ghee 4 > 80 | piece 80
+bajra-roti | Bajra roti | bajre ki roti, bajra rotla | R bajra 45, ghee 2 > 65 | piece 65
+jowar-roti | Jowar roti | jowar bhakri, jowar ki roti | R jowar 42 > 62 | piece 62
+paratha | Paratha | parantha, plain paratha, parotha, prantha, tawa paratha, sada paratha, lachha paratha, laccha paratha | R atta 40, oil 7, salt 0.4 > 62 | piece 62
+aloo-paratha | Aloo paratha | potato paratha, aloo ka paratha, aloo ke parathe, aloo parantha | R atta 45, potato 55, oil 9, onion 6, salt 1 > 120 | piece 120
+gobi-paratha | Gobi paratha | gobhi paratha, gobi ka paratha, cauliflower paratha | R atta 45, cauliflower 55, oil 9, salt 1 > 112 | piece 112
+paneer-paratha | Paneer paratha | paneer ka paratha | R atta 45, paneer 40, oil 8, onion 6, salt 0.9 > 112 | piece 112
+pyaz-paratha | Onion paratha | pyaz paratha, pyaaz paratha, onion parantha | R atta 45, onion 40, oil 9, salt 0.9 > 105 | piece 105
+mooli-paratha | Mooli paratha | radish paratha, muli paratha | R atta 45, mooli 55, oil 9, salt 1 > 112 | piece 112
+methi-paratha | Methi paratha | methi parantha | R atta 42, spinach 20, oil 8, salt 0.7 > 78 | piece 78
+egg-paratha | Egg paratha | anda paratha, ande ka paratha | R atta 42, egg 50, oil 9, salt 0.8 > 112 | piece 112
+puri | Puri | poori, pooris, puris | R atta 17, oil 5.5, salt 0.1 > 26 | piece 26
+bhatura | Bhatura | bhature, bhatoora, bhatoore | R maida 45, curd 8, oil 12, salt 0.5 > 76 | piece 76
+naan | Naan | nan, plain naan, tandoori naan | R maida 58, curd 10, oil 2, salt 0.8 > 90 | piece 90
+butter-naan | Butter naan | garlic naan, butter garlic naan, cheese naan | R maida 58, curd 10, butter 8, salt 0.8 > 96 | piece 96
+kulcha | Kulcha | amritsari kulcha, aloo kulcha, paneer kulcha | R maida 58, potato 30, butter 7, salt 1 > 112 | piece 112
+thepla | Thepla | methi thepla | R atta 25, besan 4, curd 5, oil 4, salt 0.4 > 42 | piece 42
+bread | White bread | bread, bread slice, white bread, toast, toasted bread, plain toast | F2707598 | slice 28, piece 28
+garlic-bread | Garlic bread | garlic breads, cheese garlic bread, stuffed garlic bread, garlic toast | R bread 28, butter 6 > 32 | slice 32, piece 32, plate 128
+brown-bread | Brown bread | brown bread, atta bread, whole wheat bread, wheat bread, brown toast, wheat toast | F2707709 | slice 28, piece 28
+multigrain-bread | Multigrain bread | multi grain bread, sourdough, sourdough bread | F2707777 | slice 32, piece 32
+pav | Pav | paav, pao, dinner roll, bun, burger bun | F2707598 | piece 42
+croissant | Croissant | croisant | F2707678 | piece 57
+
+# --- rice
+rice | Rice | chawal, plain rice, steamed rice, boiled rice, white rice, basmati rice, rise, chaval, bhaat, bhat, rice bhat, cooked rice | F2708408 | katori 150, cup 160, bowl 200, plate 250, tbsp 12, spoon 12
+brown-rice | Brown rice | brown chawal | F2708414 | katori 150, cup 170, bowl 200, plate 250
+jeera-rice | Jeera rice | zeera rice, jeera chawal, ghee rice | R rice 50, ghee 5, salt 0.8 > 148 | katori 150, bowl 200, plate 250
+veg-pulao | Veg pulao | pulao, pulav, vegetable pulao, matar pulao, peas pulao, veg pulav | R rice 45, peas 15, carrot 12, beans 10, oil 7, onion 10, salt 1 > 168 | katori 150, bowl 220, plate 280
+veg-biryani | Veg biryani | biryani veg, vegetable biryani, veg biriyani, paneer biryani | R rice 55, potato 25, peas 15, carrot 15, beans 15, curd 15, onion 20, ghee 10, salt 1.6 > 218 | plate 320, bowl 220, katori 150, half plate 200
+chicken-biryani | Chicken biryani | biryani, chicken biriyani, chiken biryani, hyderabadi biryani, dum biryani | R rice 55, chicken-thigh 70, onion 25, curd 15, ghee 10, salt 1.6 > 215 | plate 350, bowl 220, katori 150, half plate 220
+mutton-biryani | Mutton biryani | gosht biryani, mutton biriyani | R rice 55, mutton 65, onion 25, curd 15, ghee 9, salt 1.6 > 210 | plate 350, bowl 220, katori 150, half plate 220
+egg-biryani | Egg biryani | anda biryani | R rice 55, egg 60, onion 25, curd 15, ghee 9, salt 1.6 > 212 | plate 330, bowl 220, half plate 200
+fried-rice | Veg fried rice | fried rice, chinese rice, schezwan rice, schezwan fried rice, veg fried rice | R rice 52, carrot 12, cabbage 15, beans 10, capsicum 10, oil 9, salt 1.8 > 195 | plate 280, bowl 200, half plate 170
+egg-fried-rice | Egg fried rice | anda fried rice | R rice 50, egg 40, carrot 10, cabbage 12, oil 9, salt 1.7 > 200 | plate 290, bowl 200, half plate 170
+chicken-fried-rice | Chicken fried rice | | R rice 50, chicken-breast 35, egg 15, carrot 10, cabbage 12, oil 9, salt 1.7 > 205 | plate 300, bowl 200, half plate 170
+khichdi | Khichdi | khichri, moong dal khichdi, dal khichdi, khichadi, dal khichdi | R rice 28, moong 16, ghee 5, salt 1.1 > 230 | bowl 250, katori 160, plate 320
+curd-rice | Curd rice | dahi chawal, dahi rice, thayir sadam | R rice 35, curd 90, oil 4, salt 0.9 > 210 | bowl 220, katori 150, plate 280
+lemon-rice | Lemon rice | chitranna, tamarind rice, puliyogare, pulihora | R rice 48, peanut 7, oil 8, lemon 8, salt 1 > 165 | bowl 200, katori 150, plate 260
+
+# --- dal and beans
+dal | Dal | daal, dhal, dal tadka, tadka dal, dal fry, arhar dal, toor dal, tur dal, yellow dal, arhar ki dal, peeli dal, lentils, daal tadka, daal fry | R toor 28, ghee 5, onion 10, tomato 15, salt 1.1 > 150 | katori 150, bowl 250, cup 200, tbsp 15, ladle 80
+moong-dal | Moong dal | mung dal, moong ki dal, green moong dal, moong daal, chilka moong, dhuli moong | R moong 28, ghee 4, onion 8, tomato 12, salt 1.1 > 150 | katori 150, bowl 250, cup 200, ladle 80
+masoor-dal | Masoor dal | masur dal, red lentils, lal masoor, masoor ki dal, malka masoor | R masoor 28, oil 4, onion 10, tomato 15, salt 1.1 > 150 | katori 150, bowl 250, cup 200, ladle 80
+chana-dal | Chana dal | chane ki dal, channa dal, lauki chana dal | R chana 32, oil 5, onion 12, tomato 15, salt 1.1 > 150 | katori 150, bowl 250, cup 200, ladle 80
+urad-dal | Urad dal | urad ki dal, maa ki dal, black dal, kaali dal, kali dal | R urad 28, ghee 5, onion 10, tomato 12, salt 1.1 > 150 | katori 150, bowl 250, cup 200, ladle 80
+dal-makhani | Dal makhani | daal makhani, dal makhni, dal makhni, makhani dal | R urad 22, rajma 5, butter 6, oil 3, cream 8, tomato 25, onion 10, salt 1.2 > 155 | katori 155, bowl 250, cup 200, ladle 80
+rajma | Rajma | rajmah, rajma masala, rajma curry, kidney beans, rajma sabzi | R rajma 32, oil 6, onion 25, tomato 35, salt 1.2 > 160 | katori 160, bowl 250, cup 200, ladle 80
+chole | Chole | chhole, chholay, chana masala, channa masala, chickpeas, safed chana, kabuli chana, chana, chole masala, pindi chole, chhole masala | R chana 35, oil 8, onion 25, tomato 30, salt 1.3 > 160 | katori 160, bowl 250, cup 200, ladle 80
+kala-chana | Kala chana | kale chane, black chana, kaala chana, black chickpeas, kale chane ki sabzi | R chana 33, oil 5, onion 20, tomato 25, salt 1.2 > 155 | katori 155, bowl 250, cup 200
+lobia | Lobia | black eyed peas, chawli, rongi, lobiya | I ASC163 | katori 150, bowl 250
+sambar | Sambar | sambhar, sambaar, sambhaar | R toor 12, lauki 20, carrot 10, onion 10, tomato 15, tamarind 3, oil 3, salt 1.2 > 180 | katori 150, bowl 200, cup 200
+rasam | Rasam | charu, saaru | R toor 4, tomato 30, tamarind 3, oil 2, salt 1 > 180 | katori 150, bowl 200, glass 220
+kadhi | Kadhi | kadhi pakora, kadhi pakoda, kadi, curry pakora, punjabi kadhi, karhi | R curd 60, besan 14, oil 8, onion 8, salt 1.2 > 180 | katori 160, bowl 250
+boiled-chana | Boiled chana | boiled chickpeas, ubla chana, uble chane, chana chaat, chana salad | R chana 45, onion 12, tomato 12, lemon 4, salt 0.7 > 130 | katori 130, bowl 200, cup 160
+roasted-chana | Roasted chana | bhuna chana, bhune chane, bhuna hua chana, roasted gram | S173756 | handful 30, katori 70, tbsp 10, packet 40
+sprouts | Sprouts | ankurit moong, moong sprouts, sprouts salad, sprout chaat, ankurit dal, sprouted moong | S168427 | katori 100, bowl 150, cup 100
+soya-chunks | Soya chunks curry | soya chunks, soyabean curry, soyabean, soya bean, nutrela, soya sabzi, soya bari, soya chaap, soya | R soya 28, onion 25, tomato 30, oil 7, salt 1.2 > 170 | katori 160, bowl 250, dry:soya-dry
+soya-dry | Soya chunks, dry | dry soya chunks, raw soya chunks | S174275 | katori 50, cup 60
+sattu | Sattu drink | sattu, sattu sharbat, sattu shake | R besan 30, onion 8, lemon 5, salt 0.8 > 290 | glass 290
+
+# --- sabzi
+mix-veg | Mixed sabzi | sabzi, sabji, subzi, subji, mix veg, mixed vegetables, mixed veg, veg curry, vegetable curry, bhaji, tarkari, mix sabzi, sukhi sabzi, veg sabzi, vegetables, veggies | R cauliflower 35, carrot 25, peas 20, beans 25, potato 30, onion 15, oil 8, salt 1.1 > 150 | katori 150, bowl 220, cup 180, tbsp 15
+aloo-gobi | Aloo gobi | aloo gobhi, gobi aloo, gobhi aloo, alu gobi | R potato 60, cauliflower 80, onion 15, tomato 15, oil 8, salt 1.1 > 150 | katori 150, bowl 220
+gobi | Gobi sabzi | gobhi, gobi, phool gobi, cauliflower sabzi, gobhi ki sabzi, gobi masala | R cauliflower 130, onion 15, tomato 15, oil 8, salt 1.1 > 140 | katori 140, bowl 220
+aloo-matar | Aloo matar | alu matar, aloo mutter, matar aloo | R potato 55, peas 40, tomato 30, onion 20, oil 7, salt 1.2 > 170 | katori 160, bowl 250
+jeera-aloo | Jeera aloo | zeera aloo, sukhe aloo, dry aloo, aloo fry, aloo bhujia sabzi, aloo ki sukhi sabzi | R potato 130, oil 8, salt 1 > 130 | katori 130, bowl 200
+aloo | Aloo ki sabzi | aloo sabzi, aloo curry, aloo, alu, aalu, aaloo, allu, aloo tamatar, potato curry, aloo rassa, aloo ki bhaji, puri wali aloo | R potato 90, tomato 30, onion 10, oil 7, salt 1.2 > 180 | katori 160, bowl 250
+dum-aloo | Dum aloo | kashmiri dum aloo | R potato 95, tomato 30, onion 20, curd 15, cashew 4, oil 11, salt 1.3 > 180 | katori 160, bowl 250
+aloo-methi | Aloo methi | methi aloo | R potato 80, spinach 60, oil 8, salt 1 > 130 | katori 130, bowl 200
+aloo-palak | Aloo palak | palak aloo | R potato 65, spinach 90, onion 12, oil 7, salt 1.1 > 150 | katori 150, bowl 230
+aloo-beans | Aloo beans | beans aloo, beans ki sabzi, beans sabzi, french beans, beans | R beans 80, potato 45, oil 7, onion 10, salt 1 > 135 | katori 135, bowl 200
+aloo-baingan | Aloo baingan | baingan aloo | R potato 55, baingan 85, oil 9, tomato 15, salt 1.1 > 150 | katori 150, bowl 220
+bhindi | Bhindi | bhindi masala, bhindi fry, okra, bhindi ki sabzi, bhindi sabzi, ladyfinger, lady finger | R bhindi 130, onion 25, oil 9, salt 1 > 125 | katori 125, bowl 190
+baingan-bharta | Baingan bharta | bharta, baigan bharta, baingan ka bharta, eggplant | R baingan 150, onion 25, tomato 30, oil 8, salt 1.1 > 150 | katori 150, bowl 220
+baingan | Baingan sabzi | baingan, brinjal, baigan, bharwa baingan, baingan ki sabzi | R baingan 130, onion 20, tomato 15, oil 10, salt 1.1 > 130 | katori 130, bowl 200
+lauki | Lauki | ghiya, lauki ki sabzi, ghia, dudhi, doodhi, bottle gourd, lauki sabzi | R lauki 160, tomato 20, onion 8, oil 5, salt 1.1 > 155 | katori 150, bowl 230
+tori | Tori | turai, tori ki sabzi, torai, ridge gourd, tinda, tinde, tinde ki sabzi, parwal | R lauki 160, onion 15, tomato 15, oil 6, salt 1.1 > 145 | katori 145, bowl 220
+karela | Karela | bitter gourd, karele, karele ki sabzi, bharwa karela | R karela 110, onion 30, oil 9, salt 1 > 105 | katori 105, bowl 160
+kaddu | Kaddu | pumpkin, kaddu ki sabzi, sitaphal ki sabzi, pumpkin sabzi | R pumpkin 145, oil 6, sugar 2, salt 1 > 140 | katori 140, bowl 220
+patta-gobi | Patta gobi | cabbage, pattagobhi, patta gobhi, band gobi, bandh gobhi, cabbage sabzi, patta gobi matar | R cabbage 130, peas 15, oil 6, salt 1 > 125 | katori 125, bowl 190
+gajar-matar | Gajar matar | gajar matar ki sabzi, carrot peas, gajar ki sabzi | R carrot 85, peas 40, oil 6, salt 1 > 125 | katori 125, bowl 190
+palak | Palak | saag, sarson ka saag, spinach, palak ki sabzi, sarso ka saag, sarson saag, palak saag | R spinach 190, onion 15, ghee 6, makki 4, salt 1.1 > 165 | katori 160, bowl 240
+shimla-mirch | Shimla mirch | capsicum, aloo shimla mirch, shimla mirch aloo, capsicum sabzi | R capsicum 90, potato 45, onion 10, oil 8, salt 1 > 130 | katori 130, bowl 200
+matar-mushroom | Matar mushroom | mushroom matar, mushroom, mushroom masala, mushroom curry, mushroom sabzi | R mushroom 85, peas 30, onion 25, tomato 30, oil 8, salt 1.2 > 165 | katori 160, bowl 240
+mooli-sabzi | Mooli sabzi | mooli ki sabzi, mooli ki bhurji | R mooli 140, oil 6, salt 1 > 120 | katori 120, bowl 180
+gatte | Gatte ki sabzi | gatta curry, besan gatte | I BFP187 | katori 150, bowl 230
+
+# --- paneer and tofu
+paneer | Paneer | raw paneer, cottage cheese, paneer cubes, fresh paneer, amul paneer | O paneer | piece 20, cube 20, katori 100, serving 100
+paneer-butter-masala | Paneer butter masala | paneer makhani, butter paneer, shahi paneer, paneer makhanwala, paneer lababdar, pbm | R paneer 60, butter 8, cream 12, tomato 60, cashew 6, onion 15, oil 4, sugar 2, salt 1.3 > 190 | katori 170, bowl 250, plate 250
+kadai-paneer | Kadai paneer | kadhai paneer, paneer masala, paneer curry, paneer sabzi, paneer ki sabzi, karahi paneer, paneer do pyaza | R paneer 60, capsicum 40, onion 35, tomato 40, oil 10, salt 1.3 > 185 | katori 165, bowl 250, plate 250
+matar-paneer | Matar paneer | mattar paneer, mutter paneer, matar panner, paneer matar | R paneer 45, peas 40, tomato 40, onion 25, oil 8, salt 1.2 > 180 | katori 165, bowl 250, plate 250
+palak-paneer | Palak paneer | saag paneer, palak panner | R paneer 50, spinach 110, onion 15, oil 7, cream 4, salt 1.1 > 180 | katori 165, bowl 250, plate 250
+paneer-bhurji | Paneer bhurji | paneer burji, paneer bhurjee | R paneer 70, onion 25, tomato 25, oil 7, salt 1 > 125 | katori 125, bowl 200, plate 200
+paneer-tikka | Paneer tikka | tandoori paneer, grilled paneer, malai paneer tikka | R paneer 100, curd 15, capsicum 20, onion 20, oil 5, salt 1.2 > 145 | piece 24, plate 190, katori 130
+chilli-paneer | Chilli paneer | chili paneer, chilly paneer, paneer chilli | R paneer 80, capsicum 30, onion 30, oil 12, cornflour 6, sugar 2, salt 2 > 172 | plate 220, katori 150, bowl 220
+tofu | Tofu | soya paneer | S172475 | piece 20, cube 20, katori 100, serving 100
+malai-kofta | Malai kofta | kofta, kofta curry, lauki kofta | R paneer 30, potato 30, maida 5, oil 14, cream 10, tomato 45, cashew 5, onion 15, salt 1.3 > 185 | katori 170, bowl 250, piece 45
+
+# --- egg
+boiled-egg | Boiled egg | egg, eggs, anda, ande, uble ande, ubla anda, egg boiled, whole egg, hard boiled egg, uble hue ande | F2707154 | piece 50
+fried-egg | Fried egg | half fry, egg half fry, sunny side up, egg fry, half fried egg | F2707158 | piece 55
+omelette | Omelette | omelet, omlette, omlet, amlet, egg omelette, anda omelette, masala omelette, omlate | R egg 100, onion 15, tomato 8, oil 5, salt 0.7 > 112 | piece 112, egg 56
+egg-bhurji | Egg bhurji | anda bhurji, ande ki bhurji, scrambled egg, scrambled eggs, egg burji, bhurji | R egg 100, onion 25, tomato 20, oil 7, salt 0.8 > 130 | katori 130, plate 130, egg 65
+egg-curry | Egg curry | anda curry, ande ki sabzi, egg masala | R egg 100, onion 35, tomato 40, oil 9, salt 1.3 > 220 | katori 200, bowl 260, egg 110
+egg-white | Egg white | egg whites, ande ka safed, anda white, egg white boiled, egg white omelette, egg whites omelette | S172183 | piece 33
+
+# --- chicken, meat, fish
+chicken-curry | Chicken curry | chicken, chicken masala, chicken gravy, murg masala, chicken sabzi, chiken curry, chicken korma, desi chicken, kadai chicken, chicken kadai | R chicken-thigh 100, onion 40, tomato 40, curd 10, oil 11, salt 1.3 > 200 | katori 180, bowl 260, plate 300, piece 70
+butter-chicken | Butter chicken | murgh makhani, murg makhani, chicken makhani, chicken butter masala, chicken tikka masala | R chicken-thigh 100, butter 10, cream 15, tomato 70, cashew 6, oil 5, sugar 2, salt 1.5 > 210 | katori 180, bowl 260, plate 300
+chicken-tikka | Chicken tikka | tikka, malai tikka, chicken malai tikka, chicken tikka kebab, chicken kebab, chicken seekh kebab, seekh kebab | R chicken-breast 140, curd 20, oil 5, lemon 5, salt 1.3 > 120 | piece 22, plate 170, katori 120
+tandoori-chicken | Tandoori chicken | tandoori murga, chicken tandoori | R chicken-thigh 150, curd 20, oil 5, salt 1.5 > 125 | piece 90, plate 250, half 330, full 660
+chicken-breast | Chicken breast, grilled | chicken breast, grilled chicken, grilled chicken breast, boiled chicken, chicken breast grilled, roast chicken, roasted chicken | F2705968 | piece 120, katori 120, serving 120
+fried-chicken | Fried chicken | kfc, kfc chicken, chicken fry, crispy chicken, chicken popcorn, kfc wings, chicken wings, wings | F2706067 | piece 60, plate 200, bucket 500
+chicken-nuggets | Chicken nuggets | nuggets | F2706092 | piece 16, plate 100
+chilli-chicken | Chilli chicken | chili chicken, chicken chilli, chicken manchurian, chilly chicken | R chicken-thigh 110, egg 8, cornflour 8, capsicum 20, onion 20, oil 12, sugar 2, salt 2 > 178 | plate 220, katori 150, bowl 220
+mutton-curry | Mutton curry | mutton, gosht, mutton masala, mutton korma, rogan josh, laal maas, nihari, bhuna gosht, lamb curry | R mutton 105, onion 40, tomato 35, curd 10, oil 10, salt 1.3 > 200 | katori 180, bowl 260, plate 300, piece 60
+keema | Keema | qeema, keema matar, mutton keema, chicken keema | R mutton 105, peas 20, onion 30, tomato 20, oil 8, salt 1.2 > 165 | katori 150, bowl 230, plate 250
+fish-curry | Fish curry | machli curry, machhi curry, fish, macher jhol, goan fish curry, machli | R fish 105, onion 30, tomato 40, mustard-oil 10, salt 1.3 > 200 | katori 180, bowl 260, piece 90
+fish-fry | Fish fry | fried fish, amritsari fish, tawa fish, fish fingers, machli fry | R fish 100, besan 9, oil 10, lemon 4, salt 1.1 > 100 | piece 80, plate 200
+grilled-fish | Grilled fish | fish tikka, basa, basa fish | F2706296 | piece 120, plate 180
+prawns | Prawns | prawn, shrimp, prawn curry, jhinga | F2706360 | piece 8, katori 120, plate 180
+tuna | Tuna | canned tuna, tuna fish | F2706311 | can 120, katori 100
+salmon | Salmon | grilled salmon | F2706285 | piece 130
+
+# --- breakfast
+poha | Poha | aloo poha, kanda poha, pohe, chivda poha, veg poha | R rice 45, onion 25, potato 20, peanut 6, oil 8, salt 1 > 165 | plate 200, bowl 180, katori 130
+upma | Upma | rava upma, suji upma, uppuma, uppma | R suji 40, onion 15, peas 10, carrot 8, oil 8, salt 1.1 > 185 | plate 220, bowl 200, katori 140
+idli | Idli | idly, idlis, rava idli, idlees | F2708346 | piece 40, plate 80
+dosa | Dosa | plain dosa, sada dosa, dosai, paper dosa, rava dosa | F2708347 | piece 90
+masala-dosa | Masala dosa | aloo dosa, mysore masala dosa, mysore dosa, paneer dosa | R rice 45, urad 12, potato 70, onion 15, oil 12, salt 1.7 > 190 | piece 190
+uttapam | Uttapam | uthappam, onion uttapam, uttappam | R rice 45, urad 12, onion 25, tomato 15, oil 7, salt 1.3 > 160 | piece 160
+medu-vada | Medu vada | vada, wada, vadai, sambar vada | R urad 24, oil 6.5, onion 3, salt 0.5 > 50 | piece 50, plate 100
+besan-chilla | Besan chilla | chilla, cheela, chila, besan cheela, besan ka cheela | R besan 35, onion 15, tomato 10, oil 5, salt 0.7 > 95 | piece 95
+moong-chilla | Moong chilla | moong dal chilla, moong dal cheela, pesarattu | R moong 35, onion 10, oil 5, salt 0.7 > 95 | piece 95
+dalia | Dalia | daliya, namkeen dalia, veg dalia, broken wheat, vegetable dalia | R atta 35, moong 8, carrot 10, peas 10, onion 8, ghee 4, salt 1 > 230 | bowl 250, katori 160
+sweet-dalia | Sweet dalia | meetha dalia, dalia with milk, milk dalia, doodh dalia | R atta 30, milk 160, sugar 10 > 230 | bowl 250, katori 160
+sabudana-khichdi | Sabudana khichdi | sabudana, sago khichdi | R sabudana 55, potato 30, peanut 15, oil 9, salt 0.9 > 172 | plate 200, bowl 180, katori 140
+oats | Oats with milk | oats, oatmeal, porridge, milk oats, oats porridge, doodh oats, oats in milk, overnight oats | R oats 40, milk 200 > 240 | bowl 240, katori 160, cup 200, dry:oats-dry
+oats-water | Oats with water | oats in water, water oats, paani wale oats | R oats 40 > 240 | bowl 240, katori 160, cup 200, dry:oats-dry
+masala-oats | Masala oats | saffola oats, saffola masala oats, veg oats, vegetable oats | R oats 38, onion 8, carrot 6, peas 6, oil 1.5, salt 1.4 > 240 | bowl 240, packet 240, katori 160
+oats-dry | Oats, dry | dry oats, raw oats, rolled oats | S173904 | cup 80, katori 45, tbsp 8, scoop 40
+cornflakes | Cornflakes with milk | corn flakes, cornflakes, cereal, cornflakes milk, cereal with milk, chocos | R cornflakes 30, milk 160, sugar 5 > 192 | bowl 192, katori 130
+muesli | Muesli with milk | muesli, granola with milk | R granola 45, milk 150 > 195 | bowl 195, katori 130, dry:granola
+granola | Granola | muesli dry, dry muesli | F2708461 | katori 45, cup 90, tbsp 8
+french-toast | French toast | bread omelette, bread omlette, bread omelet, anda bread, egg toast | R bread 56, egg 60, milk 10, oil 6, salt 0.5 > 122 | plate 122, piece 61, slice 61
+
+# --- milk and curd
+milk | Milk | doodh, dudh, toned milk, cow milk, glass of milk, plain milk, amul taaza, haldi doodh, haldi milk, hot milk | S172217 | glass 250, cup 180, bowl 250, katori 150, tbsp 15
+full-cream-milk | Full cream milk | buffalo milk, bhains ka doodh, amul gold, fullcream milk | M 87,3.2,5,6,0,5,3.8,42,140,118,0.1,11,0.4,55,0,,0.4,5 @ Amul Gold, 8901262260114 | glass 250, cup 180, bowl 250
+skim-milk | Double toned milk | skimmed milk, skim milk, slim milk, low fat milk | F2705386 | glass 250, cup 180, bowl 250
+curd | Curd | dahi, yogurt, yoghurt, plain curd, plain yogurt, dahee, plain dahi | S171284 | katori 150, bowl 200, cup 200, glass 250, tbsp 20
+sweet-curd | Sweet curd | meetha dahi, meethi dahi, mishti doi, dahi with sugar, dahi cheeni | R curd 140, sugar 10 > 150 | katori 150, bowl 200, cup 100
+greek-yogurt | Greek yogurt | greek yoghurt, hung curd, epigamia, greek curd | F2705422 | cup 100, katori 150, bowl 200, tbsp 20
+raita | Raita | boondi raita, bundi raita, boondi ka raita | R curd 110, besan 8, oil 4, salt 1 > 155 | katori 150, bowl 200
+cucumber-raita | Cucumber raita | kheera raita, kheere ka raita, veg raita, onion raita, mix raita | R curd 110, cucumber 35, onion 6, salt 0.9 > 152 | katori 150, bowl 200
+cheese-slice | Cheese slice | cheese, amul cheese, cheese cube, cheese slices | O cheese | slice 20, piece 20, cube 25
+mozzarella | Mozzarella | mozzarella cheese, pizza cheese | F2705722 | katori 60, slice 25, handful 30
+butter | Butter | makhan, amul butter, white butter | O butter | tsp 5, tbsp 14, piece 10, cube 10, slice 10
+ghee | Ghee | desi ghee, clarified butter | F2710168 | tsp 5, tbsp 14, spoon 5
+cream | Cream | malai, fresh cream, whipped cream | F2705593 | tbsp 15, tsp 5
+
+# --- fruit
+banana | Banana | kela, kele, bananas | S173944 | piece 105
+apple | Apple | seb, saib, apples | F2709215 | piece 160, slice 20, katori 110
+orange | Orange | santra, narangi, mosambi, malta, kinnow, sweet lime | F2709171 | piece 130
+mango | Mango | aam, mangoes | F2709242 | piece 200, slice 40, katori 150, bowl 200
+papaya | Papaya | papita | F2709246 | katori 140, bowl 200, slice 100, plate 250
+grapes | Grapes | angoor | F2709237 | katori 120, bowl 160, handful 60, piece 5
+watermelon | Watermelon | tarbooz, tarbuj | F2709270 | bowl 200, slice 250, katori 150, plate 300
+pomegranate | Pomegranate | anar, anaar | F2709267 | katori 120, piece 150, bowl 160
+guava | Guava | amrud, amrood | F2709238 | piece 110
+pineapple | Pineapple | ananas | F2709260 | katori 130, slice 80, bowl 180
+strawberry | Strawberries | strawberry | F2709283 | piece 14, katori 120, bowl 160
+kiwi | Kiwi | kiwi fruit | F2709239 | piece 70
+pear | Pear | nashpati, naashpati | F2709254 | piece 160
+chikoo | Chikoo | chiku, sapota, cheeku | S167759 | piece 80
+litchi | Litchi | lychee, leechi | S169086 | piece 10, bowl 150
+custard-apple | Custard apple | sitafal, shareefa, sitaphal, sharifa | S171725 | piece 130
+muskmelon | Muskmelon | kharbooja, kharbuja, melon | S169092 | katori 140, bowl 200, slice 100
+plum | Plum | aloo bukhara, plums | S169949 | piece 60
+peach | Peach | aadu, aaru | S169928 | piece 130
+avocado | Avocado | | F2709223 | piece 140, half 70
+dates | Dates | khajoor, khajur, date | S168191 | piece 10, handful 40
+raisins | Raisins | kishmish | F2709212 | tbsp 10, handful 30, piece 0.5
+fruit-salad | Fruit bowl | fruit salad, fruit chaat, fruits, mixed fruit, fruit, phal, mix fruit | R banana 40, apple 40, papaya 40, pomegranate 20 > 140 | bowl 200, katori 140, plate 250
+
+# --- salad and vegetables
+salad | Salad | green salad, kachumber, salaad, onion tomato salad, kheera tamatar, salad plate | R cucumber 50, tomato 40, onion 20, carrot 20, lemon 3, salt 0.3 > 133 | plate 130, katori 100, bowl 150
+cucumber | Cucumber | kheera, kakdi, kheere | F2709784 | piece 150, katori 100, slice 8
+tomato | Tomato | tamatar | F2709719 | piece 90, slice 15, katori 120
+carrot | Carrot | gajar | F2709660 | piece 65, katori 100
+onion | Onion | pyaz, pyaaz, kanda | F2709795 | piece 90, slice 10, katori 100
+boiled-potato | Boiled potato | uble aloo, ubla aloo, boiled aloo | F2709395 | piece 110, katori 130
+sweet-potato | Sweet potato | shakarkandi, shakarkand, boiled sweet potato, sweet potato chaat, shakarkandi chaat | F2709702 | piece 130, katori 130, plate 180
+corn | Sweet corn | corn, bhutta, makka, boiled corn, masala corn, corn cup, american corn, sweetcorn | R corn 120, butter 4, salt 0.5 > 120 | cup 120, piece 130, katori 120, bowl 160
+broccoli | Broccoli | sauteed broccoli, steamed broccoli | F2709647 | katori 100, bowl 150
+beetroot | Beetroot | chukandar | F2709770 | piece 90, katori 100
+
+# --- nuts, seeds, protein
+almonds | Almonds | badam, almond, badaam, bhige badam, soaked almonds | F2707489 | piece 1.2, handful 28, katori 80
+walnuts | Walnuts | akhrot, walnut | F2707531 | piece 4, handful 28
+cashews | Cashews | kaju, cashew, cashew nuts, roasted kaju | F2707497 | piece 1.6, handful 28, katori 80
+pistachios | Pistachios | pista, pistachio | F2707530 | piece 0.7, handful 28
+peanuts | Peanuts | moongfali, mungfali, peanut, groundnut, groundnuts, mumfali, singdana, roasted peanuts | F2707512 | handful 30, katori 80, tbsp 10, packet 40, piece 0.7
+mixed-nuts | Mixed nuts | dry fruits, dryfruits, dry fruit, nuts, trail mix, mixed seeds | R almond 10, cashew 10, walnut 7, raisin 6 > 33 | handful 30, katori 80, tbsp 10
+makhana | Makhana | roasted makhana, fox nuts, phool makhana, foxnuts | R makhana 28, ghee 4, salt 0.3 > 32 | katori 16, bowl 30, handful 8, packet 40
+peanut-butter | Peanut butter | pb, pintola, peanutbutter | F2707537 | tbsp 16, tsp 6, spoon 16
+chia-seeds | Chia seeds | chia, flax seeds, alsi | F2707590 | tbsp 12, tsp 5
+whey | Whey protein | whey, protein shake, protein powder, protein, whey shake, protien shake, protien, isolate, whey isolate, muscleblaze, protein scoop | S173180 | scoop 33, glass 33, serving 33
+protein-bar | Protein bar | yoga bar, yogabar, ritebite, energy bar, granola bar | M 380,20,55,10.6,7.8,37,3.6,243 @ Yoga Bar 10 g Protein, 8904335602392 | piece 60
+paneer-high | High protein paneer | | M 170,25,4,6,0,4,4,190,,480 @ Amul High Protein Paneer, 8901262180429 | piece 20, serving 100
+
+# --- drinks
+chai | Chai | tea, masala chai, milk tea, adrak chai, doodh wali chai, garam chai, cutting chai, chaai, elaichi chai, dudh chai | R milk 60, sugar 6 > 140 | cup 140, glass 180, kulhad 120
+chai-no-sugar | Chai without sugar | feeki chai, chai no sugar, sugar free chai, sugarless chai, bina cheeni chai, tea without sugar, chai without sugar | R milk 60 > 136 | cup 140, glass 180
+green-tea | Green tea | black tea, herbal tea, lemon tea without sugar, kahwa | F2710502 | cup 200, glass 250
+lemon-tea | Lemon tea | nimbu chai, ice tea, iced tea | R sugar 8, lemon 5 > 180 | cup 180, glass 250
+coffee | Coffee | milk coffee, hot coffee, nescafe, filter coffee, instant coffee, coffee with milk, bru, filter kaapi | R milk 110, sugar 8 > 170 | cup 170, glass 220
+black-coffee | Black coffee | americano, espresso, coffee without milk | F2710375 | cup 200, glass 250
+latte | Latte | cappuccino, cappucino, flat white, cafe latte, coffee without sugar | F2710386 | cup 240, glass 300
+cold-coffee | Cold coffee | iced coffee, frappe, cafe frappe, iced latte | R milk 200, sugar 16, cream 8 > 260 | glass 260, cup 220, bottle 200
+buttermilk | Chaas | chhaas, chaach, buttermilk, mattha, chach, salted lassi, namkeen lassi, masala chaas, lassi namkeen | R curd 60, salt 1 > 240 | glass 240, packet 180
+lassi | Lassi | sweet lassi, meethi lassi, punjabi lassi, mango lassi | R curd 150, sugar 18 > 260 | glass 260, packet 180
+nimbu-pani | Nimbu pani | lemonade, shikanji, lime water, nimbu paani, lemon water, fresh lime, lime soda, shikanjvi, fresh lime soda | R lemon 12, sugar 14, salt 0.6 > 250 | glass 250
+coconut-water | Coconut water | nariyal pani, nariyal paani | S170174 | glass 240, piece 300
+juice | Fruit juice | juice, mosambi juice, orange juice, mixed fruit juice, real juice, anar juice, apple juice, fresh juice | F2709187 | glass 240, packet 200, cup 180
+sugarcane-juice | Sugarcane juice | ganne ka ras, ganna juice, ganne ka juice | R sugar 32, lemon 3 > 250 | glass 250
+coke | Soft drink | coke, coca cola, cola, pepsi, thums up, thumsup, cold drink, colddrink, sprite, fanta, limca, mountain dew, soda drink, dew, campa | F2710541 | glass 250, can 300, bottle 250
+diet-coke | Diet coke | coke zero, zero coke, diet pepsi, diet soda, pepsi black, coke zero sugar, zero sugar coke | F2710537 | can 300, glass 250, bottle 250
+mango-drink | Mango drink | frooti, maaza, slice drink, mazza, mango juice | M 63.2,0,15.8,0,0.2,15.6,0,19 @ Frooti, 8902579001360 | packet 150, glass 250, bottle 250
+energy-drink | Energy drink | red bull, redbull, sting, monster | F2710756 | can 250, bottle 250
+banana-shake | Banana shake | banana milkshake, kela shake, kele ka shake | R milk 200, banana 90, sugar 8 > 298 | glass 300
+mango-shake | Mango shake | mango milkshake, aam ka shake, shake, milkshake, milk shake, strawberry shake, chocolate shake | R milk 190, mango 90, sugar 14 > 294 | glass 300
+badam-milk | Badam milk | badam doodh, rose milk, flavoured milk, amul kool, bournvita, milk with bournvita, horlicks, bournvita milk, chocolate milk | R milk 200, sugar 12, almond 4 > 216 | glass 220, cup 180, bottle 200
+smoothie | Fruit smoothie | smoothie, smoothie bowl | R banana 80, milk 150, strawberry 40, oats 10 > 280 | glass 280, bowl 280
+beer | Beer | kingfisher, bira, budweiser, tuborg | F2710616 | pint 330, bottle 650, can 500, glass 330, mug 400
+whisky | Whisky | whiskey, scotch, old monk, rum, vodka, gin, brandy, daaru, tequila | F2710700 | peg 30, shot 30, glass 60, large peg 60, small peg 30
+wine | Wine | red wine, white wine, rose wine | F2710688 | glass 150, bottle 750
+water | Water | paani, pani, glass of water, plain water | M 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 | glass 250, bottle 750, cup 200
+
+# --- snacks and street food
+samosa | Samosa | samose, aloo samosa, samosas | F2708730 | piece 90, plate 180
+pakora | Pakora | pakoda, pakode, bhajiya, bhajia, pakore, onion pakora, aloo pakora, pyaz pakoda, palak pakoda | R besan 8, onion 9, potato 7, oil 3.5, salt 0.3 > 22 | piece 22, plate 130, katori 90
+bread-pakora | Bread pakora | bread pakoda | R bread 40, besan 18, potato 40, oil 11, salt 0.9 > 112 | piece 112
+kachori | Kachori | kachauri, khasta kachori, pyaz kachori, dal kachori, raj kachori | R maida 25, moong 8, oil 12, salt 0.6 > 56 | piece 56, plate 112
+aloo-tikki | Aloo tikki | tikki, aloo ki tikki, cutlet, veg cutlet, hash brown | R potato 70, cornflour 4, oil 8, salt 0.6 > 76 | piece 76, plate 200
+vada-pav | Vada pav | wada pav, vada paav, vadapav | R bread 42, potato 60, besan 12, oil 8, salt 1.1 > 140 | piece 140
+pav-bhaji | Pav bhaji | pao bhaji, paav bhaji, pavbhaji | R potato 70, tomato 40, peas 20, cauliflower 25, onion 20, capsicum 10, butter 14, bread 84, salt 2 > 305 | plate 305
+golgappa | Golgappe | golgappa, pani puri, panipuri, gol gappe, puchka, gol gappa, golgappas, pani poori | R maida 3, oil 1, potato 7, chana 1.2, salt 0.25 > 28 | piece 28, plate 168
+bhel-puri | Bhel puri | bhel, bhelpuri, jhalmuri, jhaal muri, sev puri, sevpuri | R rice 25, besan 8, oil 6, potato 20, onion 15, tomato 15, sugar 4, tamarind 3, salt 1 > 110 | plate 130, bowl 130, katori 80
+dahi-bhalla | Dahi bhalla | dahi vada, dahi bhalle, dahi bade, dahi vade, papdi chaat, chaat, dahi puri, aloo chaat | R urad 22, oil 6, curd 75, sugar 5, tamarind 2, salt 1.1 > 150 | plate 200, piece 75, bowl 200
+dhokla | Dhokla | khaman, khaman dhokla | R besan 10, oil 1.5, sugar 1.5, curd 6, salt 0.4 > 40 | piece 40, plate 160
+momos | Steamed momos | momo, momos, veg momos, chicken momos, steam momos, dumplings, dimsum, dim sum, steamed momos, paneer momos | F2708708 | piece 28, plate 170, half plate 100
+fried-momos | Fried momos | fry momos, tandoori momos, kurkure momos | F2708705 | piece 30, plate 180, half plate 105
+chowmein | Chowmein | chow mein, noodles, hakka noodles, veg noodles, chowmin, chaumin, chowmin, veg chowmein, chinese noodles | R noodles 180, cabbage 25, carrot 15, capsicum 15, oil 13, salt 2 > 250 | plate 300, bowl 220, half plate 180
+maggi | Maggi | maggie, instant noodles, yippee, maggi noodles, wai wai, masala maggi, maggi masala, maggi masala noodles, maggi noodles masala, top ramen, cup noodles | R maggi 70 > 290 | packet 290, plate 290, bowl 290, half packet 145
+manchurian | Veg manchurian | manchurian, gobi manchurian, gobhi manchurian, manchurian gravy | R cabbage 50, carrot 20, maida 15, cornflour 8, oil 13, salt 2.2 > 165 | plate 220, katori 150, piece 30
+spring-roll | Spring roll | spring rolls, veg roll, egg roll chinese | F2708700 | piece 64, plate 190
+kathi-roll | Kathi roll | paneer roll, kathi, frankie, roll, veg frankie, paneer kathi roll, wrap, paneer wrap | R maida 48, paneer 50, onion 20, capsicum 15, oil 11, salt 1.4 > 175 | piece 175
+chicken-roll | Chicken roll | egg roll, chicken kathi roll, egg chicken roll, shawarma, chicken shawarma, chicken wrap, chicken frankie | R maida 48, chicken-breast 55, egg 25, onion 20, oil 10, salt 1.4 > 185 | piece 185
+burger | Veg burger | burger, aloo tikki burger, mcaloo tikki, veggie burger, mcaloo, mc aloo tikki, veg burger | R bread 55, @aloo-tikki 65, mayo 10, cabbage 10, onion 6 > 146 | piece 146
+chicken-burger | Chicken burger | mcchicken, zinger, zinger burger, chicken zinger, mc chicken | R bread 60, @fried-chicken 85, mayo 14, cabbage 12 > 170 | piece 170
+pizza | Pizza | cheese pizza, margherita, margherita pizza, veg pizza, dominos, dominos pizza, paneer pizza, farmhouse pizza | F2708618 | slice 90, piece 90, small 340, medium 640, large 960
+fries | French fries | fries, finger chips, potato fries, peri peri fries, masala fries | F2709461 | plate 120, small 75, medium 115, large 155, handful 40
+veg-sandwich | Veg sandwich | sandwich, grilled sandwich, vegetable sandwich, bombay sandwich, toast sandwich, aloo sandwich | R bread 60, cucumber 25, tomato 25, potato 25, butter 8, salt 0.4 > 140 | piece 140, half 70
+cheese-sandwich | Cheese sandwich | grilled cheese sandwich, cheese toast, cheese grilled sandwich, paneer sandwich, cheese chilli toast | R bread 60, @cheese-slice 30, butter 6, tomato 15 > 108 | piece 108, half 54
+chicken-sandwich | Chicken sandwich | club sandwich, egg sandwich, subway, sub | R bread 60, chicken-breast 60, mayo 12, cucumber 15, tomato 12 > 145 | piece 145, half 72
+pasta | Pasta | red sauce pasta, penne, spaghetti, pasta arrabiata, tomato pasta, macaroni | R pasta 180, tomato 70, oil 9, onion 15, cheese-hard 8, salt 1.4 > 270 | plate 270, bowl 250, katori 150
+white-pasta | White sauce pasta | pasta alfredo, alfredo pasta, alfredo, mac and cheese, mac n cheese, macaroni and cheese, creamy pasta, pink sauce pasta | R pasta 170, milk 80, butter 9, maida 6, cheese-hard 20, salt 1.3 > 275 | plate 275, bowl 250, katori 150
+chips | Potato chips | chips, lays, lay s, lays magic masala, magic masala, uncle chips, aloo chips, pringles, wafers | M 531,6.6,51.9,33,3,1.6,14.9,677,1200,25,1.6,60,1,0,20,,0,30 @ Lay's India's Magic Masala, 8901491503020 | packet 30, handful 15, bowl 30, large packet 90, small packet 18
+kurkure | Kurkure | kurkure masala munch, masala munch, cheetos, bingo, mad angles, doritos, nachos, tedhe medhe | M 558,6.4,55.2,34.7,2.5,1,15.6,892 @ Kurkure Masala Munch, 8901491361026 | packet 36, handful 15, large packet 90
+namkeen | Namkeen | bhujia, aloo bhujia, sev, haldiram bhujia, mixture, haldiram, navratan mix, chivda, khatta meetha, moong dal namkeen, fafda, chakli, murukku, mathri, namak pare | M 569,9,47.7,37.5,4,0.3,16.4,984 @ Haldiram's Aloo Bhujia, 8904004400731 | katori 40, handful 20, tbsp 8, packet 40, bowl 50, piece 15
+popcorn | Popcorn | butter popcorn | F2708216 | bowl 25, tub 90, handful 8, packet 40, katori 12, large tub 130
+papad | Papad | roasted papad, papadum, masala papad, papar | R urad 9, salt 0.7, oil 0.3 > 11 | piece 11
+tomato-soup | Tomato soup | soup, cream of tomato soup, tamatar soup, cream soup | F2709758 | bowl 240, cup 180, katori 150
+veg-soup | Vegetable soup | veg soup, sweet corn soup, manchow soup, hot and sour soup, chicken soup, clear soup, mix veg soup | F2710113 | bowl 240, cup 180, katori 150
+
+# --- biscuits and bakery
+parle-g | Parle-G | parleg, parle g, glucose biscuit, biscuit, biscuits, biskut, biscoot, glucose biscuits, tiger biscuit | M 448,7,78.4,11.8,0.7,25.5,6.2,300 @ Parle-G, 8901719134845 | piece 5.5, packet 55, small packet 25
+digestive | Digestive biscuit | digestive, digestives, nutrichoice, mcvities, digestive biscuits | M 481,9.1,68,20.9,7.3,13.1,10.4,368 @ Britannia NutriChoice Digestive, 8901063142022 | piece 7.5, packet 100
+marie | Marie biscuit | marie gold, marie, marie biscuits | M 445,7.9,79.5,10.6,2.5,21.2,5.1,316 @ Britannia Marie Gold, 8901063162914 | piece 7, packet 80
+cream-biscuit | Cream biscuit | oreo, bourbon, oreos, jim jam, cream biscuits, dark fantasy, hide and seek | M 483,5.2,71.9,19.6,2.5,38.9,9.7,420 @ Oreo Original, 7622202225512 | piece 11, packet 110, small packet 45
+good-day | Butter cookie | good day, cookies, cookie, goodday, butter cookies, jeera biscuit, nankhatai, unibic, atta biscuit | M 504,7,65,24,2,22,11,218 @ Britannia Good Day Cashew, 8901063092853 | piece 10, packet 75
+salty-biscuit | Salted biscuit | monaco, krackjack, krack jack, crackers, 50 50, salt biscuit | M 492,7.9,68.8,20.6,2.5,8.4,9.7,891 @ Parle Monaco, 8901719135088 | piece 4.5, packet 60
+rusk | Rusk | toast rusk, cake rusk, rusks, papey, papa rusk, tea rusk | M 430,9.5,74,10.5,3,21,4.8,300 | piece 13, packet 120
+cake | Cake | chocolate cake, pastry, birthday cake, vanilla cake, plain cake, cup cake, cupcake, black forest | F2707869 | piece 80, slice 80
+brownie | Brownie | choco lava, choco lava cake, lava cake | F2707904 | piece 60
+muffin | Muffin | | F2707829 | piece 75
+donut | Doughnut | donut, doughnuts, donuts | F2708062 | piece 60
+patties | Veg patties | puff, veg puff, patty, paneer patties, veg pattie, egg puff, paneer puff, pattice | R maida 28, butter 14, potato 30, peas 6, salt 0.8 > 76 | piece 76
+
+# --- sweets
+gulab-jamun | Gulab jamun | gulab jamuns, gulabjamun, kala jamun | R milk-powder 13, maida 4, sugar 15, ghee 3 > 48 | piece 48
+rasgulla | Rasgulla | rosogolla, rasgulle, rasgullas | R paneer 14, sugar 17 > 52 | piece 52
+rasmalai | Rasmalai | ras malai, rabri, rabdi | R paneer 14, sugar 9, milk-powder 6, milk 25 > 62 | piece 62, katori 120
+jalebi | Jalebi | jalebis, imarti | R maida 10, sugar 16, ghee 5 > 35 | piece 35, plate 105
+barfi | Barfi | burfi, milk cake, kalakand, milkcake, khoya barfi, peda, pede, mithai | F2705700 | piece 35
+kaju-katli | Kaju katli | kaju barfi, kaju ki barfi, kajukatli, kaju katri | R cashew 8, sugar 7 > 15 | piece 15
+ladoo | Ladoo | laddu, laddoo, motichoor ladoo, boondi ladoo, motichoor | F2710351 | piece 40
+besan-ladoo | Besan ladoo | besan ke ladoo, atta ladoo, gond ladoo, pinni, besan laddu, dry fruit ladoo | R besan 14, ghee 9, sugar 12 > 36 | piece 36
+halwa | Suji halwa | halwa, sooji halwa, suji ka halwa, sheera, atta halwa, kada prasad, moong dal halwa | R suji 25, ghee 14, sugar 25 > 112 | katori 120, bowl 180, tbsp 20
+gajar-halwa | Gajar halwa | gajar ka halwa, carrot halwa, gajrela | R carrot 130, milk 70, sugar 16, ghee 9, cashew 4 > 125 | katori 125, bowl 180
+kheer | Kheer | rice kheer, chawal ki kheer, payasam, sewai, seviyan, phirni, vermicelli kheer, sevai | R rice 10, milk 170, sugar 14, almond 2 > 162 | katori 160, bowl 230
+kulfi | Kulfi | malai kulfi, kulfi falooda, faluda | R milk-powder 16, milk 40, sugar 10, almond 2, cream 5 > 70 | piece 70
+soan-papdi | Soan papdi | son papdi, sohan papdi, sonpapdi | R besan 5, maida 4, sugar 13, ghee 6 > 27 | piece 27
+ice-cream | Ice cream | icecream, vanilla ice cream, ice-cream, chocolate ice cream, softy, cornetto, butterscotch ice cream | F2705630 | scoop 66, cup 90, piece 80, bowl 130
+chocolate | Chocolate | dairy milk, cadbury, kitkat, milk chocolate, silk, 5 star, snickers, munch, perk, kit kat, ferrero, galaxy | M 525,6.8,62.6,27.9,2,58.8,18.7,107,372,200,2,60,2,60,0,,0.7,12 @ Cadbury Dairy Milk, 7622202334009 | piece 25, bar 38, packet 25, square 6
+dark-chocolate | Dark chocolate | amul dark chocolate | F2710336 | piece 10, bar 100, square 10
+chikki | Peanut chikki | chikki, gajak, gachak, til chikki, revdi, rewri | R peanut 12, sugar 12 > 24 | piece 24, packet 40
+jaggery | Jaggery | gud, gur | S168833 | piece 10, tsp 7, tbsp 20
+candy | Candy | toffee, toffees, candies, lollipop, mentos, chewing gum | M 393,0,98,0.2,0,63,0,38 | piece 4
+
+# --- on the side
+green-chutney | Green chutney | hari chutney, mint chutney, pudina chutney, dhaniya chutney, chutney, dhania chutney | R coriander 14, lemon 2, onion 3, salt 0.3 > 20 | tbsp 15, tsp 5, katori 40
+coconut-chutney | Coconut chutney | nariyal chutney, nariyal ki chutney | R coconut 20, chana 3, oil 1.5, salt 0.4 > 45 | tbsp 20, katori 45, spoon 20
+imli-chutney | Tamarind chutney | imli chutney, meethi chutney, saunth, sonth | R tamarind 6, sugar 8, salt 0.2 > 20 | tbsp 20, tsp 7
+pickle | Pickle | achaar, achar, aam ka achar, mango pickle, nimbu ka achar, aachar | R mustard-oil 2.2, carrot 6, salt 0.9 > 10 | tsp 8, piece 10, tbsp 18, spoon 8
+sugar | Sugar | cheeni, chini, shakkar | S169655 | tsp 4, tbsp 12, spoon 4, cube 4
+honey | Honey | shahad, shehad | F2710281 | tsp 7, tbsp 21, spoon 7
+jam | Jam | kissan jam, mixed fruit jam | F2710301 | tsp 7, tbsp 20, spoon 7
+ketchup | Ketchup | tomato ketchup, tomato sauce, sauce, tamatar sauce | F2709733 | tbsp 17, tsp 6, packet 8
+mayo | Mayonnaise | mayo, mayonise, mayonaise | F2710204 | tbsp 14, tsp 5
+nutella | Chocolate spread | nutella, hazelnut spread | M 539,6.3,57.5,30.9,3.4,56.3,10.6,43 @ Nutella, 3017620425035 | tbsp 18, tsp 8, spoon 15
+oil | Cooking oil | oil, tel, olive oil, mustard oil | S171017 | tsp 4.5, tbsp 13.5, spoon 4.5
+hummus | Hummus | humus | F2707402 | tbsp 15, katori 80
+
+# Said as one, eaten as several.   = names | food amount unit, ...
+= dal chawal, dal rice, daal chawal, dal bhat, dal bhaat, daal rice | dal 1 katori, rice 1 katori
+= rajma chawal, rajma rice, rajmah chawal | rajma 1 katori, rice 1 bowl
+= chole chawal, chole rice, chana chawal, chhole chawal | chole 1 katori, rice 1 bowl
+= kadhi chawal, kadhi rice, kadi chawal | kadhi 1 katori, rice 1 bowl
+= chole bhature, chole bhatura, chhole bhature, chola bhatura, chola bhature | chole 1 katori, bhatura 2 piece
+= chole kulche, chole kulcha, chhole kulche, matar kulcha | chole 1 katori, kulcha 2 piece
+= puri sabzi, poori sabzi, puri aloo ki sabzi, poori aloo ki sabzi, puri aloo sabzi, puri aloo, aloo puri, puri bhaji, poori bhaji | puri 4 piece, aloo 1 katori
+= roti sabzi, roti sabji, sabzi roti | roti 2 piece, mix-veg 1 katori
+= dal roti, roti dal, daal roti | roti 2 piece, dal 1 katori
+= idli sambar, idli sambhar | idli 2 piece, sambar 1 katori, coconut-chutney 1 tbsp
+= vada sambar, vada sambhar | medu-vada 2 piece, sambar 1 katori
+= dosa sambar | dosa 1 piece, sambar 1 katori, coconut-chutney 1 tbsp
+= bread butter, butter toast, bread and butter, butter bread, toast butter, toast and butter | bread 2 slice, butter 2 tsp
+= bread jam, jam bread, jam toast, bread and jam | bread 2 slice, jam 2 tsp
+= peanut butter toast, peanut butter bread, pb toast, peanut butter sandwich | bread 2 slice, peanut-butter 1 tbsp
+= dal baati, dal bati churma, dal baati churma | dal 1 bowl, tandoori-roti 2 piece, ghee 1 tbsp, besan-ladoo 1 piece
+= makki ki roti sarson ka saag, sarson ka saag makki ki roti | makki-roti 2 piece, palak 1 katori
+= veg thali, thali, normal thali, ghar ka khana | roti 3 piece, dal 1 katori, mix-veg 1 katori, rice 1 katori, salad 1 katori
+= butter chicken naan | butter-chicken 1 katori, butter-naan 2 piece
+= egg maggi, maggi with egg | maggi 1 packet, boiled-egg 1 piece
+= chai biscuit, tea biscuit, chai biskut | chai 1 cup, parle-g 4 piece

@@ -1,0 +1,2 @@
+{ "name": "Thali", "short_name": "Thali", "description": "Text what you ate. Calories, macros, vitamins and minerals add up by themselves.", "id": "/", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#13181d", "theme_color": "#13181d",
+  "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "/icons/mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }] }
