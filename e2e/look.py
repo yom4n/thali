@@ -6,9 +6,10 @@ from playwright.sync_api import sync_playwright
 sys.stdout.reconfigure(encoding="utf-8")
 R = pathlib.Path(__file__).parent.parent
 OUT = R / "out/look"; OUT.mkdir(parents=True, exist_ok=True)
+EXE = R / ("out/thali.exe" if os.name == "nt" else "out/thali")
 AT = "127.0.0.1:18790"; U = f"http://{AT}/"
 home = tempfile.mkdtemp(prefix="thali-look-")
-srv = subprocess.Popen([R / "out/thali.exe", "try"], env={**os.environ, "THALI_HOME": home, "THALI_AT": AT, "THALI_LABELS": "off"}, stdout=subprocess.DEVNULL)
+srv = subprocess.Popen([EXE, "try"], env={**os.environ, "THALI_HOME": home, "THALI_AT": AT, "THALI_LABELS": "off"}, stdout=subprocess.DEVNULL)
 
 
 def api(method, path, body=None):

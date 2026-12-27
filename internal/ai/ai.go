@@ -23,7 +23,7 @@ import (
 	"thali/internal/food"
 )
 
-// Keys as the job agent and the planner store them.
+// Keys of the AI services. One is enough.
 type Keys struct {
 	Claude   string `json:"anthropic_key,omitempty"`
 	Gemini   string `json:"gemini_key,omitempty"`
@@ -72,7 +72,7 @@ const (
 	noKey       = "No AI key yet."
 )
 
-// Best first. All have a free tier with a limit of its own, so the next one takes over when one is used up. The planner uses the same.
+// Best first. All have a free tier with a limit of its own, so the next one takes over when one is used up.
 var geminiModels = []string{"gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite"}
 
 func New(k Keys) *Brain {

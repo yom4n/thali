@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	version = "1.1.0"
+	version = "1.1.1"
 	port    = "8769"
 	https   = "8445"
 )
@@ -30,8 +30,9 @@ const (
 var build = "" // the commit, set when it is built
 
 type config struct {
-	Host  string `json:"host"`  // this computer on Tailscale
-	Owner string `json:"owner"` // the only account that may open it
+	Host  string `json:"host"`           // this computer on Tailscale
+	Owner string `json:"owner"`          // the only account that may open it
+	Apps  string `json:"apps,omitempty"` // a page to link to from Settings
 }
 
 func serve(c config, dir, at string, local bool, k ai.Keys) error {
@@ -44,7 +45,7 @@ func serve(c config, dir, at string, local bool, k ai.Keys) error {
 	if err := st.Teach(table); err != nil {
 		return err
 	}
-	s := &web.Server{Host: c.Host, Port: https, Owner: c.Owner, Local: local, Version: version, Build: build, Store: st, Table: table, Borrowed: k, Brain: ai.New(ai.Keys{}), Labels: label.New()}
+	s := &web.Server{Host: c.Host, Port: https, Owner: c.Owner, Local: local, Version: version, Build: build, Store: st, Table: table, Default: k, Apps: c.Apps, Brain: ai.New(ai.Keys{}), Labels: label.New()}
 	s.Brain.Use(s.Keys())
 	if local {
 		s.Brain.Claude = os.Getenv("THALI_CLAUDE")
@@ -121,13 +122,17 @@ func main() {
 		fmt.Println("http://" + at + "/   its diary is in " + dir)
 		err = serve(config{}, dir, at, true, keys())
 	case "install":
-		err = install()
+		apps := ""
+		if len(os.Args) > 2 {
+			apps = os.Args[2]
+		}
+		err = install(apps)
 	case "uninstall":
 		err = uninstall()
 	case "version":
 		fmt.Println(version, build)
 	default:
-		fmt.Println("thali install     set it up on this computer (with sudo)\nthali uninstall   remove it, but keep the diary (with sudo)\nthali try         look at it on this computer, with a diary of its own")
+		fmt.Println("thali install     set it up on this Linux computer, or bring it up to date (with sudo)\n                  thali install https://...  also links to that page from Settings\nthali uninstall   remove it, but keep the diary (with sudo)\nthali try         look at it on this computer, with a diary of its own")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)

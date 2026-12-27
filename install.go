@@ -1,20 +1,16 @@
 package main
 
 import (
-	"bufio"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
-	"os/user"
-	"path/filepath"
-	"regexp"
+	"runtime"
 	"strings"
 	"time"
-
-	"thali/internal/ai"
 )
 
 const (
@@ -22,11 +18,11 @@ const (
 	program = folder + "/thali"
 	unit    = "/etc/systemd/system/thali.service"
 	rules   = "/etc/thali.json"
-	secrets = "/etc/thali-ai.env" // only root can read it; systemd hands it to the service
+	secrets = "/etc/thali-ai.env" // optional: an AI key, instead of entering it in Settings. systemd hands it to the service
 	diary   = "/var/lib/private/thali"
 )
 
-// It runs as a user of its own that owns nothing, and sees neither the home folders nor the data of the other apps.
+// It runs as a user of its own that owns nothing, and sees neither the home folders nor the data of other programs.
 const service = `[Unit]
 Description=Thali: food diary
 After=network-online.target tailscaled.service
@@ -71,6 +67,17 @@ func run(name string, args ...string) (string, error) {
 	return string(b), nil
 }
 
+// root says why this computer or this user cannot do it.
+func root() error {
+	if runtime.GOOS != "linux" {
+		return errors.New("This needs a Linux computer. To look at Thali here: thali try")
+	}
+	if os.Geteuid() != 0 {
+		return errors.New("Run this with sudo.")
+	}
+	return nil
+}
+
 func up(most time.Duration) bool {
 	for end := time.Now().Add(most); time.Now().Before(end); time.Sleep(300 * time.Millisecond) {
 		if r, err := http.Get("http://127.0.0.1:" + port + "/healthz"); err == nil {
@@ -112,50 +119,24 @@ func shared() (string, error) {
 	return s.TCP[https].TCPForward, nil
 }
 
-// borrow finds the AI key of the planner or the job agent, in the home of whoever ran sudo, and takes it over after a yes.
-func borrow() error {
-	if _, err := os.Stat(secrets); err == nil {
-		return nil
-	}
-	var k ai.Keys
-	who := ""
-	if u, err := user.Lookup(os.Getenv("SUDO_USER")); err == nil && u.Uid != "0" {
-		for _, app := range [][2]string{{".life-agent", "planner"}, {".job-agent", "job agent"}} {
-			b, err := os.ReadFile(filepath.Join(u.HomeDir, app[0], "secrets.json"))
-			if err != nil || json.Unmarshal(b, &k) != nil || k.Claude == "" && k.Gemini == "" {
-				continue
-			}
-			who = app[1]
-			var s struct {
-				Limits struct {
-					Provider string `json:"ai_provider"`
-				}
-			}
-			if b, err := os.ReadFile(filepath.Join(u.HomeDir, app[0], "settings.json")); err == nil && json.Unmarshal(b, &s) == nil {
-				k.Provider = s.Limits.Provider
-			}
-			break
+// page keeps the link to the owner's other apps, unless a new one is given.
+func page(apps string) (string, error) {
+	if apps == "" {
+		var had config
+		if b, err := os.ReadFile(rules); err == nil {
+			json.Unmarshal(b, &had)
 		}
+		return had.Apps, nil
 	}
-	if who != "" {
-		fmt.Printf("\nThe %s on this computer has an AI key. Thali can use it too, for foods it does not know.\nOnly the message with that food in it is sent, nothing else from the diary.\nUse it? Press Enter for yes, or type no: ", who)
-		reply, err := bufio.NewReader(os.Stdin).ReadString('\n')
-		if reply = strings.ToLower(strings.TrimSpace(reply)); err != nil && reply == "" || reply != "" && reply != "y" && reply != "yes" {
-			k = ai.Keys{}
-		}
+	if u, err := url.Parse(apps); err != nil || u.Scheme != "https" && u.Scheme != "http" || u.Host == "" {
+		return "", fmt.Errorf("%s is no address of a page. It starts with https://", apps)
 	}
-	text := "# The AI key that Thali uses for foods it does not know.\n"
-	for _, v := range [][2]string{{"THALI_CLAUDE_KEY", k.Claude}, {"THALI_GEMINI_KEY", k.Gemini}, {"THALI_PROVIDER", k.Provider}} {
-		if regexp.MustCompile(`^[A-Za-z0-9_.-]{4,300}$`).MatchString(v[1]) { // nothing that could mean more than itself in this file
-			text += v[0] + "=" + v[1] + "\n"
-		}
-	}
-	return os.WriteFile(secrets, []byte(text), 0o600)
+	return apps, nil
 }
 
-func install() error {
-	if os.Geteuid() != 0 {
-		return errors.New("Run this with sudo.")
+func install(apps string) error {
+	if err := root(); err != nil {
+		return err
 	}
 	b, err := exec.Command("tailscale", "status", "--json").Output()
 	var t struct {
@@ -186,7 +167,7 @@ func install() error {
 	if there != "" && there != mine {
 		return fmt.Errorf("Tailscale already shares something else at port %s (%s). Nothing was changed.", https, there)
 	}
-	if err := borrow(); err != nil {
+	if c.Apps, err = page(apps); err != nil {
 		return err
 	}
 
@@ -250,8 +231,8 @@ func install() error {
 }
 
 func uninstall() error {
-	if os.Geteuid() != 0 {
-		return errors.New("Run this with sudo.")
+	if err := root(); err != nil {
+		return err
 	}
 	if there, err := shared(); err == nil && there == "http://127.0.0.1:"+port {
 		run("tailscale", "serve", "--https="+https, "off")

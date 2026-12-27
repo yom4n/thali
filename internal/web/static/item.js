@@ -62,6 +62,6 @@ export function openItem(app, i, e) {
       h("div", {}, h("p", { class: "small muted", text: `You wrote “${e.text}” at ${logged(e.logged)}.` }), h("div", { class: "row" }, h("span", { text: "Eaten at" }), time), pills("Meal", MEALS, e.meal, (m) => { e.meal = m; day.change("PATCH", "/api/entry/" + e.id, { meal: m }); })),
       h("div", { class: "ends" }, h("button", { type: "button", class: "line", text: "It was something else", onclick: () => { clearTimeout(timer); choose(body, close, () => edit(body, close)); body.scrollTop = 0; } }), h("button", { type: "button", class: "plain", text: "Remove", onclick: () => { clearTimeout(timer); remove(close); } })));
     drawUnits(); show();
-    try { food = await get("/api/food/" + encodeURIComponent(i.food)); from.lastChild.textContent = `${food.source}.${food.made ? ` ${food.made}.` : ""}${i.guess ? " It is an estimate. If you have the pack or the menu, choose “It was something else” and enter its numbers." : ""}`; drawUnits(); show(); } catch { from.lastChild.textContent = "The ProBook does not answer at the moment."; }
+    try { food = await get("/api/food/" + encodeURIComponent(i.food)); from.lastChild.textContent = `${food.source}.${food.made ? ` ${food.made}.` : ""}${i.guess ? " It is an estimate. If you have the pack or the menu, choose “It was something else” and enter its numbers." : ""}`; drawUnits(); show(); } catch { from.lastChild.textContent = "Your server does not answer at the moment."; }
   }
 }

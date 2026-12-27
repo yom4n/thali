@@ -1,61 +1,90 @@
 # Thali
 
-A food diary for one person. Text what you ate, the way you would text a friend, and it lands in the right meal with calories, macros, vitamins and minerals.
+Thali is a food diary. You write what you ate. Thali calculates the calories, macros, vitamins and minerals.
 
-> 2 roti dal n aloo gobi, chai at 5
+> 2 roti dal n aloo gobi
 
-It runs on the ProBook, next to the job agent and the planner, and opens on the phone and the laptop through Tailscale. **Home** links to it.
+Thali knows Hinglish and Indian food. It is for one person. You can open it on your phone and on your computer.
 
-| | |
+## Do a test of Thali on your computer
+
+1. Install [Git](https://git-scm.com/downloads) and [Go](https://go.dev/dl/) 1.27 or newer.
+2. Enter these commands:
+
+   ```
+   git clone https://github.com/yom4n/thali
+   cd thali
+   go run . try
+   ```
+
+3. Open the address that Thali shows.
+
+This diary is only for a test. Thali writes it to a temporary folder.
+
+## Install Thali
+
+You must have:
+
+- A Linux computer that is always on. It must have systemd, Git and Go 1.27 or newer.
+- A [Tailscale](https://tailscale.com) account. Tailscale is a private network for your devices.
+
+Do these steps:
+
+1. Install Tailscale on the Linux computer and on your phone. Use the same account.
+2. Enable [HTTPS certificates](https://tailscale.com/kb/1153/enabling-https) in Tailscale.
+3. Enter these commands on the Linux computer:
+
+   ```
+   git clone https://github.com/yom4n/thali
+   cd thali
+   go build -o thali .
+   sudo ./thali install
+   ```
+
+4. On your phone, open the address that Thali shows.
+5. Open Settings and set your targets.
+
+**To update Thali:** Enter `git pull`. Then enter the last two commands again.
+
+**To remove Thali:** Enter `sudo ./thali uninstall`.
+
+These two procedures do not delete your diary.
+
+## Use Thali
+
+Write a message and send it. These are examples:
+
+| Message | Result |
 |---|---|
-| Address | `https://<probook>.ts.net:8445`, only for the owner's own Tailscale account |
-| On the ProBook | service `thali`, 127.0.0.1:8769, program in `/opt/thali`, diary in `/var/lib/private/thali/thali.db`, a backup for each of the last 14 days in `backup/` beside it |
-| Install, or bring up to date | `install\build.ps1`, then `install\deploy.ps1`. The first time it asks for the name of the ProBook in Tailscale. It also brings Home up to date (`panes`, next to this folder) |
-| Try it on this laptop | `out\thali.exe try` |
+| `half plate rajma chawal` | Thali calculates the quantity. |
+| `nashte me 2 aloo ke parathe` | Thali adds the food to breakfast. |
+| `yesterday dinner 2 slices pizza` | Thali adds the food to the correct day. |
+| `1 packet too yumm chips` | Thali gets the values from the label. |
 
-## What it understands
+To change or remove a food, tap it.
 
-- Hinglish, bad spelling, several foods and several meals in one message: `nashte me 2 aloo ke parathe dahi ke saath, lunch rajma chawal`.
-- Amounts: `half plate`, `1.5 katori`, `200g`, `2-3 rotis`, `3 egg omelette`, `dhai roti`. Without one it takes the usual amount.
-- Times and days: `at 1:30`, `2 baje`, `30 min ago`, `yesterday dinner`, `kal raat ko`, `same as yesterday`. Until 5 in the morning it is still the evening before.
-- Packaged foods: `1 packet too yumm chips` gets the numbers of its label from Open Food Facts. When flavours differ and you did not say which, it takes the closest one and asks.
-- What it does not know, it says. What is on no label, it asks Claude or Gemini about when there is a key, and remembers the answer. Without, it asks you.
-- It learns: a heavier roti, what "sabzi" means here, a food with the numbers from its pack.
+## Unknown foods
 
-## Where the numbers come from
+Thali finds packaged foods in Open Food Facts. For other unknown foods, Thali can use Claude or Gemini. To use one of them, add your key in Settings. If you do not add a key, you must enter the values.
 
-`tools/foods.txt` is the list of 300 everyday foods with their names, portions and source. `tools/build_foods.py` turns it into the table, with about 5,600 more foods for searching.
+We did not do a test of this function with a real key.
 
-- [USDA FoodData Central](https://fdc.nal.usda.gov/) (SR Legacy, FNDDS): public domain.
-- Home dishes are worked out from raw ingredients, written out in `foods.txt`. These recipes are this project's own idea of ordinary North Indian home cooking. Tap a food to see its recipe.
-- [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) (Vijayakumar et al., 2024) for more Indian dishes. 301 of its 1,014 recipes are left out: fried ones count all the oil in the pan (a samosa of 577 kcal in 100 g), boiled ones the water. It has no licence file, so **keep this repository private**.
-- Labels of packaged foods from [Open Food Facts](https://openfoodfacts.org) (ODbL), with their barcodes in `foods.txt`. Others are looked up there when you first eat them (`internal/label`), at most 8 times a minute, and kept. People type these in, so numbers that cannot be right are refused, and one that stands apart from its sister products has to be confirmed. Labels seldom list vitamins.
-- Daily needs: ICMR-NIN 2020, tables 3 and 4. Sodium and potassium: WHO.
+## Privacy
 
-[FatSecret](https://platform.fatsecret.com/) was looked at too. Its free API has only foods from the USA, and what it answers must be [deleted within 24 hours](https://platform.fatsecret.com/docs/guides/storable-data), which a diary cannot do.
+- Your diary stays on your Linux computer, in `/var/lib/private/thali`.
+- Only your Tailscale account can open it.
+- Open Food Facts gets only the name of the food.
+- Claude or Gemini gets only the message that contains the unknown food.
+- If your Gemini key is free, Google can read that message.
 
-Portions are the largest error: a katori is taken as 150 g. Correct the weight of what you eat often, once. American bread and cereals are fortified, so iron and folate from them can be too high.
+## Food data
 
-## Why not an app that exists
+The values are estimates. They are not medical advice. The data is from these sources:
 
-Looked at on 2026-12-27. All of these are good, and none is made for "2 roti dal".
-
-- [NutriTrace](https://github.com/TraceApps/nutritrace) is the closest: one container, a web app, text logging. Its code matches what you type to packaged products and counts "a bowl" as one product portion, or 100 g. Every message is typed, parsed, reviewed and added.
-- [SparkyFitness](https://github.com/CodeWithCJ/SparkyFitness) does far more than food, needs several services, and calls itself source-available, not open source. None of the food databases it lists is Indian.
-- [openCalory](https://github.com/luukdebruin/openCalory) can break down a described meal with AI. Its catalogue is from the USA and Canada.
-- [FitDrift](https://github.com/gustawdaniel/fitdrift) is in Polish. [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) and [Kateki](https://github.com/antomanc/kateki) are phone apps, so there is nothing for the laptop.
-
-## Safety
-
-Only the owner's Tailscale account gets in, websites cannot write, and the page loads nothing from elsewhere. The service has a user of its own and sees neither the home folders nor the other apps. Open Food Facts gets the name of a packaged food, or of one that is in no table, and nothing about you. The AI gets the message and nothing else; Google may read what its free tier gets. The key is in `/etc/thali-ai.env`, readable by root only.
+- [USDA FoodData Central](https://fdc.nal.usda.gov/): public domain.
+- [Open Food Facts](https://openfoodfacts.org): ODbL licence.
+- [Indian Nutrient Databank](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-): no licence file. Speak to the authors before you use this data.
 
 ## Tests
 
-```
-go test ./...                          the parser, the diary, labels and the AI with stand-ins
-python e2e/ui.py                       the app in Chrome, on two devices, without a connection, and how smooth it is
-python e2e/look.py                     pictures of every screen
-bash e2e/rehearse.sh 24.04             the installation, in a container like the ProBook
-```
-
-Not proven yet: a real Claude or Gemini key, and the real phone.
+Enter `go test ./...`. The folder `e2e` contains more tests. The first lines of each file tell you how to start it.

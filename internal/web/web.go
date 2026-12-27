@@ -43,7 +43,8 @@ type Server struct {
 	Table      *food.Table
 	Brain      *ai.Brain
 	Labels     *label.Shelf // what is printed on packs, or nil
-	Borrowed   ai.Keys      // the keys of the other apps, as the installer found them
+	Default    ai.Keys      // from the environment, until one is entered in Settings
+	Apps       string       // a page with the owner's other apps, for a link in Settings; usually empty
 
 	mu    sync.Mutex
 	watch map[chan string]bool
@@ -103,7 +104,7 @@ func (s *Server) Handler() http.Handler {
 			w.Header().Set("Content-Type", "application/json")
 			w.Header().Set("Cache-Control", "no-store")
 			if err != nil {
-				p := problem{500, "Something went wrong on the ProBook."}
+				p := problem{500, "Something went wrong on the server."}
 				if !errors.As(err, &p) {
 					if errors.Is(err, store.ErrNone) {
 						p = problem{404, "That is not there any more."}
@@ -1045,7 +1046,7 @@ func (s *Server) settings(r *http.Request) (any, error) {
 			return nil, err
 		}
 	}
-	return map[string]any{"targets": s.targets(), "ai": map[string]any{"who": who, "problem": why}, "usual": usual, "version": s.Version, "build": s.Build}, nil
+	return map[string]any{"targets": s.targets(), "ai": map[string]any{"who": who, "problem": why, "spare": s.Default.Claude != "" || s.Default.Gemini != ""}, "apps": s.Apps, "usual": usual, "version": s.Version, "build": s.Build}, nil
 }
 
 func (s *Server) setTargets(r *http.Request) (any, error) {
@@ -1068,13 +1069,13 @@ func (s *Server) setTargets(r *http.Request) (any, error) {
 	return t, nil
 }
 
-// Keys gives the AI keys in use: those entered here, or the borrowed ones.
+// Keys gives the AI keys in use: those entered in Settings, or else those of the environment.
 func (s *Server) Keys() ai.Keys {
 	var own ai.Keys
 	if s.Store.Get("ai", &own) && (own.Claude != "" || own.Gemini != "") {
 		return own
 	}
-	return s.Borrowed
+	return s.Default
 }
 
 // setAI takes a key. It never leaves again: the page only learns whether one is there.

@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright, expect
 
 sys.stdout.reconfigure(encoding="utf-8")
 R = pathlib.Path(__file__).parent.parent
+EXE = R / ("out/thali.exe" if os.name == "nt" else "out/thali")
 AT = "127.0.0.1:18791"; U = f"http://{AT}/"
 FOOD = dict(id="", name="Khow suey", qty=1, unit="bowl", grams=350, kcal=150, protein_g=5, carbs_g=16, fat_g=7.3, fibre_g=1, sugar_g=2, saturated_fat_g=4, sodium_mg=300, potassium_mg=150, calcium_mg=20, iron_mg=.8, magnesium_mg=18, zinc_mg=.5, vitamin_a_ug=20, vitamin_c_mg=3, vitamin_d_ug=0, vitamin_b12_ug=.1, folate_ug=15)
 
@@ -42,7 +43,7 @@ home = tempfile.mkdtemp(prefix="thali-ui-")
 
 
 def start(key=""):
-    p = subprocess.Popen([R / "out/thali.exe", "try"], env={**os.environ, "THALI_HOME": home, "THALI_AT": AT, "THALI_CLAUDE": f"http://127.0.0.1:{ai.server_port}", "THALI_CLAUDE_KEY": key, "THALI_LABELS": f"http://127.0.0.1:{shelf.server_port}"}, stdout=subprocess.DEVNULL)
+    p = subprocess.Popen([EXE, "try"], env={**os.environ, "THALI_HOME": home, "THALI_AT": AT, "THALI_CLAUDE": f"http://127.0.0.1:{ai.server_port}", "THALI_CLAUDE_KEY": key, "THALI_LABELS": f"http://127.0.0.1:{shelf.server_port}"}, stdout=subprocess.DEVNULL)
     for _ in range(80):
         try: urllib.request.urlopen(U + "healthz", timeout=1); return p
         except Exception: time.sleep(0.1)
@@ -96,13 +97,13 @@ try:
         box.click(); box.fill("yesterday dinner pizza 2 slices"); box.press("Enter"); expect(g.locator("#top h1")).to_contain_text("Yesterday"); expect(meal("dinner")).to_contain_text("Pizza"); g.evaluate("location.hash='#/'"); expect(g.locator("#top h1")).to_contain_text("Today"); step("what was eaten yesterday is written into yesterday")
 
         g.get_by_role("button", name="Over time").click(); expect(g.locator(".chart")).to_have_count(2); g.get_by_role("button", name="30 days").click(); expect(g.locator(".chart").first.locator(".col")).to_have_count(30); g.go_back(); expect(meal("lunch")).to_be_visible(); step("the page over time opens, and back leads to the day")
-        g.get_by_role("button", name="Settings").click(); g.get_by_role("button", name="Man", exact=True).click()
+        g.get_by_role("button", name="Settings").click(); expect(g.get_by_text("Add a key")).to_be_visible(); expect(g.locator("nav.links a")).to_have_count(1); expect(g.locator("nav.links")).not_to_contain_text("null"); step("settings offer to add a key, and link to no other apps when there are none"); g.get_by_role("button", name="Man", exact=True).click()
         for k, v in dict(age="25", cm="175", kg="70").items(): g.locator(f"[name={k}]").fill(v)
         g.get_by_role("button", name="Work out my targets").click(); g.wait_for_timeout(900); k = int(g.locator("[name=kcal]").input_value()); assert 2200 < k < 2700, k; g.get_by_role("button", name="Save targets").click(); expect(g.locator(".kcal")).to_contain_text(f"of {k:,} kcal"); expect(g.locator(".hello")).to_be_hidden(); step(f"targets can be worked out ({k} kcal for 25 years, 175 cm, 70 kg, training)")
 
         # without a connection
-        g.evaluate("navigator.serviceWorker.ready.then(() => 1)"); g.wait_for_timeout(600); quiet[0] = True; srv.kill(); srv.wait(); g.reload(); expect(g.locator(".meals")).to_contain_text("Chai"); box.click(); box.fill("banana"); box.press("Enter"); expect(g.locator(".waits")).to_contain_text("1 message waits"); g.reload(); expect(g.locator(".waits")).to_be_visible(); step("without the ProBook it opens, shows the day, and keeps what is written")
-        srv = start("sk-ant-test"); expect(g.locator(".waits")).to_be_hidden(timeout=20000); expect(g.locator(".meals")).to_contain_text("Banana"); assert g.locator(".item", has_text="Banana").count() == 1; quiet[0] = False; step("it is sent once when the ProBook is back")
+        g.evaluate("navigator.serviceWorker.ready.then(() => 1)"); g.wait_for_timeout(600); quiet[0] = True; srv.kill(); srv.wait(); g.reload(); expect(g.locator(".meals")).to_contain_text("Chai"); box.click(); box.fill("banana"); box.press("Enter"); expect(g.locator(".waits")).to_contain_text("1 message waits"); g.reload(); expect(g.locator(".waits")).to_be_visible(); step("without the server it opens, shows the day, and keeps what is written")
+        srv = start("sk-ant-test"); expect(g.locator(".waits")).to_be_hidden(timeout=20000); expect(g.locator(".meals")).to_contain_text("Banana"); assert g.locator(".item", has_text="Banana").count() == 1; quiet[0] = False; step("it is sent once when the server is back")
 
         # with AI
         box.click(); box.fill("2 roti and burmese parcel"); expect(g.locator(".preview")).to_contain_text("It will be looked up"); box.press("Enter"); expect(g.locator(".looking")).to_have_count(1); expect(g.locator(".looking")).to_have_count(0, timeout=9000); expect(g.locator(".item", has_text="525")).to_contain_text("Khow suey"); step("with AI an unknown food fills itself in")
@@ -111,8 +112,9 @@ try:
         assert not any(w in " ".join(Labels.asked) for w in ("roti", "bhindi", "chai", "banana")), Labels.asked; step("the flavour nobody said is asked for, and home food is never looked up")
 
         # everything can be reached and read
-        axe = next(R.parent.glob("*/e2e/node_modules/axe-core/axe.min.js"), None)
-        if axe:
+        axe = pathlib.Path(os.environ.get("AXE") or R / "node_modules/axe-core/axe.min.js")
+        if not axe.is_file(): print("left   axe, which finds what is hard to reach or read: npm install axe-core, or say in AXE where axe.min.js is")
+        else:
             src = axe.read_text(encoding="utf-8")
             for mode in ("light", "dark"):
                 g.emulate_media(color_scheme=mode); g.wait_for_timeout(500)

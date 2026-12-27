@@ -10,7 +10,7 @@ export function trends(root, app) {
 
   async function load(slide) {
     const to = today(), from = shift(to, 1 - span), keep = `trend-${span}`; let x = store.get(keep); if (x && x.to === to) draw(x, slide);
-    try { const y = { ...(await get(`/api/days?from=${from}&to=${to}`)), from, to }; if (JSON.stringify(y) !== JSON.stringify(x) || !box.children.length) { store.set(keep, y); draw(y, slide && !x); } app.connected(true); } catch (e) { app.connected(false, e); if (!x) box.replaceChildren(h("p", { class: "empty", text: "No connection to the ProBook. It is tried again." })); }
+    try { const y = { ...(await get(`/api/days?from=${from}&to=${to}`)), from, to }; if (JSON.stringify(y) !== JSON.stringify(x) || !box.children.length) { store.set(keep, y); draw(y, slide && !x); } app.connected(true); } catch (e) { app.connected(false, e); if (!x) box.replaceChildren(h("p", { class: "empty", text: "No connection to your server. It is tried again." })); }
   }
 
   function draw({ days, targets: t, needs, from }, slide) {

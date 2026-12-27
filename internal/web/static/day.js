@@ -52,7 +52,7 @@ export class Day {
     clearTimeout(this.again); if (this.data?.meals.some((m) => m.entries.some((x) => x.items.some((i) => i.state === "look")))) this.again = setTimeout(() => this.refresh(), 4000);
   }
 
-  // show draws a day as the ProBook sees it.
+  // show draws a day as the server sees it.
   show(v, { still: quick, arriving } = {}) {
     const same = JSON.stringify(v); if (same === this.shown) return; this.shown = same; const before = this.data; this.data = v; store.set("targets", v.targets);
     this.fill(v, before?.day === v.day ? before : null);
