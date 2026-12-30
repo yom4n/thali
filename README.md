@@ -60,12 +60,20 @@ Write a message and send it. These are examples:
 | `nashte me 2 aloo ke parathe` | Thali adds the food to breakfast. |
 | `yesterday dinner 2 slices pizza` | Thali adds the food to the correct day. |
 | `1 packet too yumm chips` | Thali gets the values from the label. |
+| `yoga bar 20g protein` | Thali uses your value for the protein. |
 
 To change or remove a food, tap it.
 
 ## Unknown foods
 
-Thali finds packaged foods in Open Food Facts. For other unknown foods, Thali can use Claude or Gemini. To use one of them, add your key in Settings. If you do not add a key, you must enter the values.
+Thali finds packaged foods in Open Food Facts. For other unknown foods, Thali can use Gemini or Claude. To use one of them, add your key in Settings.
+
+- Gemini can search the web with Google. Google permits this only for a key with billing. The first 5,000 searches in a month are free.
+- If the key cannot search, Gemini gives an estimate from its memory. Claude also gives an estimate from its memory.
+
+Thali shows you the answer and asks you if it is correct. Select **Yes, right** or **No**. Thali learns the food only after you select **Yes, right**.
+
+If you do not add a key, you must enter the values.
 
 We did not do a test of this function with a real key.
 
@@ -74,7 +82,7 @@ We did not do a test of this function with a real key.
 - Your diary stays on your Linux computer, in `/var/lib/private/thali`.
 - Only your Tailscale account can open it.
 - Open Food Facts gets only the name of the food.
-- Claude or Gemini gets only the message that contains the unknown food.
+- Gemini or Claude gets only the message with the unknown food, and the names of similar foods.
 - If your Gemini key is free, Google can read that message.
 
 ## Food data

@@ -85,7 +85,7 @@ func write(t *testing.T, s *Server, text string, more string) seen {
 	t.Helper()
 	n++
 	b, _ := json.Marshal(text)
-	w := ask(s, "POST", "/api/log", fmt.Sprintf(`{"id":"message-%d","text":%s,"now":"2026-12-27T14:45"%s}`, n, b, more), nil)
+	w := ask(s, "POST", "/api/log", fmt.Sprintf(`{"id":"message-%04d","text":%s,"now":"2026-12-27T14:45"%s}`, n, b, more), nil)
 	if w.Code != 200 {
 		t.Fatalf("%q: %d %s", text, w.Code, w.Body)
 	}
@@ -324,11 +324,14 @@ func TestTheAIFillsInWhatIsNotKnown(t *testing.T) {
 	s.Wait()
 	d = open(t, s, "2026-12-27")
 	i := d.Meals[1].Entries[0].Items[1]
-	if i.Name != "Khow suey" || i.State != "" || !i.Guess || math.Abs(i.N[food.Kcal]-525) > 1 {
+	if i.Name != "Khow suey" || i.State != "near" || !i.Guess || math.Abs(i.N[food.Kcal]-525) > 1 {
 		t.Fatalf("%+v", i)
 	}
 	if !strings.Contains(saw, "khow suey") || !strings.Contains(saw, `"effort":"low"`) || strings.Contains(saw, "example.com") {
 		t.Fatal(saw)
+	}
+	if w := ask(s, "PATCH", fmt.Sprintf("/api/item/%d", i.ID), `{"known":true}`, nil); w.Code != 200 {
+		t.Fatal(w.Code, w.Body)
 	}
 	saw = ""
 	if got := write(t, s, "2 bowl khow suey", "").Meals[1].Entries[1].Items[0]; got.State != "" || math.Abs(got.N[food.Kcal]-1050) > 1 || saw != "" {
@@ -385,7 +388,7 @@ func TestGeminiTakesTheNextModel(t *testing.T) {
 		if r.Header.Get("x-goog-api-key") != "gem-test" || strings.Contains(r.URL.String(), "gem-test") {
 			t.Error("the key is in the wrong place")
 		}
-		if len(asked) == 1 {
+		if strings.Contains(r.URL.Path, "gemini-helium") { // with a search and without
 			w.WriteHeader(429)
 			return
 		}
@@ -396,7 +399,7 @@ func TestGeminiTakesTheNextModel(t *testing.T) {
 	s.Brain.Gemini = srv.URL
 	write(t, s, "khow suey", "")
 	s.Wait()
-	if d := open(t, s, "2026-12-27"); len(asked) != 2 || d.Meals[1].Entries[0].Items[0].State != "" {
+	if d := open(t, s, "2026-12-27"); len(asked) != 3 || d.Meals[1].Entries[0].Items[0].State != "near" {
 		t.Fatal(asked, d.say())
 	}
 }

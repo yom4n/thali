@@ -25,6 +25,22 @@ class Claude(http.server.BaseHTTPRequestHandler):
 ai = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Claude); threading.Thread(target=ai.serve_forever, daemon=True).start()
 
 
+class Google(http.server.BaseHTTPRequestHandler):
+    """Gemini with its web search, for a key that may search."""
+    chip = '<style>.chip { font: 14px sans-serif; border: 1px solid #888; border-radius: 16px; padding: 6px 12px; display: inline-block; margin: 8px 0; background: #fff }</style><div class="chip"><a href="https://www.google.com/search?q=mohinga">mohinga calories</a></div>'
+
+    def do_POST(self):
+        q = json.loads(self.rfile.read(int(self.headers["Content-Length"]))); time.sleep(.8); assert q["tools"] == [{"google_search": {}}]
+        text = json.dumps({"parts": [{"part": 1, "foods": [{**FOOD, "name": "Laphet thoke" if "laphet" in json.dumps(q["contents"]) else "Mohinga"}]}]})
+        b = json.dumps({"candidates": [{"finishReason": "STOP", "content": {"parts": [{"text": text}]}, "groundingMetadata": {"webSearchQueries": ["mohinga calories"], "searchEntryPoint": {"renderedContent": self.chip}, "groundingChunks": [{"web": {"uri": "https://example.org/mohinga", "title": "example.org"}}]}}]}).encode()
+        self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+
+    def log_message(self, *a): pass
+
+
+google = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Google); threading.Thread(target=google.serve_forever, daemon=True).start()
+
+
 class Labels(http.server.BaseHTTPRequestHandler):
     """Open Food Facts, as far as this test needs it. The real one is not bothered."""
     asked = []
@@ -42,8 +58,8 @@ shelf = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Labels); threading.Thr
 home = tempfile.mkdtemp(prefix="thali-ui-")
 
 
-def start(key=""):
-    p = subprocess.Popen([EXE, "try"], env={**os.environ, "THALI_HOME": home, "THALI_AT": AT, "THALI_CLAUDE": f"http://127.0.0.1:{ai.server_port}", "THALI_CLAUDE_KEY": key, "THALI_LABELS": f"http://127.0.0.1:{shelf.server_port}"}, stdout=subprocess.DEVNULL)
+def start(key="", gem=""):
+    p = subprocess.Popen([EXE, "try"], env={**os.environ, "THALI_HOME": home, "THALI_AT": AT, "THALI_CLAUDE": f"http://127.0.0.1:{ai.server_port}", "THALI_CLAUDE_KEY": key, "THALI_GEMINI": f"http://127.0.0.1:{google.server_port}", "THALI_GEMINI_KEY": gem, "THALI_LABELS": f"http://127.0.0.1:{shelf.server_port}"}, stdout=subprocess.DEVNULL)
     for _ in range(80):
         try: urllib.request.urlopen(U + "healthz", timeout=1); return p
         except Exception: time.sleep(0.1)
@@ -106,10 +122,23 @@ try:
         srv = start("sk-ant-test"); expect(g.locator(".waits")).to_be_hidden(timeout=20000); expect(g.locator(".meals")).to_contain_text("Banana"); assert g.locator(".item", has_text="Banana").count() == 1; quiet[0] = False; step("it is sent once when the server is back")
 
         # with AI
-        box.click(); box.fill("2 roti and burmese parcel"); expect(g.locator(".preview")).to_contain_text("It will be looked up"); box.press("Enter"); expect(g.locator(".looking")).to_have_count(1); expect(g.locator(".looking")).to_have_count(0, timeout=9000); expect(g.locator(".item", has_text="525")).to_contain_text("Khow suey"); step("with AI an unknown food fills itself in")
+        box.click(); box.fill("2 roti and burmese parcel"); expect(g.locator(".preview")).to_contain_text("It will be looked up"); box.press("Enter"); expect(g.locator(".looking")).to_have_count(1); expect(g.locator(".looking")).to_have_count(0, timeout=9000); expect(g.locator(".item", has_text="525")).to_contain_text("Khow suey"); expect(g.locator(".item", has_text="525")).to_contain_text("An AI estimate. Is it right?"); step("with AI an unknown food fills itself in, and it asks whether that is right")
+        g.get_by_role("button", name="Yes, right: Khow suey").click(); expect(g.locator(".check")).to_have_count(0); expect(g.locator(".item", has_text="525")).to_contain_text("1 bowl"); step("yes settles it")
         box.click(); box.fill("1 packet too yumm chips"); expect(g.locator(".preview")).to_contain_text("It will be checked"); box.press("Enter"); chips = g.locator(".item", has_text="Too Yumm! Chips"); expect(chips).to_contain_text("162", timeout=6000); chips.click(); expect(d).to_contain_text("not known"); d.get_by_text("Where these numbers come from").click(); expect(d).to_contain_text("8906003, from Open Food Facts"); g.keyboard.press("Escape"); expect(d).to_have_count(0); step("a packaged food gets the numbers of its label")
         box.click(); box.fill("epigamia yogurt"); box.press("Enter"); near = g.locator(".item", has_text="Closest match. Is it right?"); expect(near).to_contain_text("Epigamia", timeout=6000); near.click(); d.get_by_role("button", name="It was something else").click(); d.locator(".found button", has_text="Blueberry").click(); expect(near).to_have_count(0); expect(g.locator(".item", has_text="Blueberry")).to_contain_text("58")
         assert not any(w in " ".join(Labels.asked) for w in ("roti", "bhindi", "chai", "banana")), Labels.asked; step("the flavour nobody said is asked for, and home food is never looked up")
+
+        # an answer that was on its way before a change must not undo it on the page
+        late = []; g.route("**/api/day?*", lambda r: late.append((r, r.fetch())) if not late else r.continue_()); g.evaluate("import('/api.js').then(() => dispatchEvent(new Event('popstate')))"); next(k for k in range(40) if g.wait_for_timeout(50) or late)
+        g.locator(".meals .item", has_text="Blueberry").click(); d.get_by_role("button", name="Remove").click(); expect(g.locator(".meals .item", has_text="Blueberry")).to_have_count(0); late[0][0].fulfill(response=late[0][1]); g.wait_for_timeout(500); expect(g.locator(".meals .item", has_text="Blueberry")).to_have_count(0); g.unroute("**/api/day?*"); step("an older answer that comes late changes nothing")
+
+        # with a search of the web, and with what the owner knows
+        quiet[0] = True; srv.kill(); srv.wait(); srv = start(gem="gem-test"); g.reload(); expect(g.locator(".meals")).to_contain_text("Khow suey"); g.wait_for_timeout(500); quiet[0] = False
+        box.click(); box.fill("yoga bar 20g protein"); expect(g.locator(".preview .item")).to_have_count(1); expect(g.locator(".preview .item")).to_contain_text("20 g protein"); box.press("Enter"); expect(g.locator(".item", has_text="Protein bar")).to_contain_text("20 g protein"); expect(g.locator(".item", has_text="Whey")).to_have_count(0); step("20g protein is what the bar holds, not a scoop of whey")
+        box.click(); box.fill("mohinga"); box.press("Enter"); web = g.locator(".meals .item", has_text="Mohinga"); expect(web).to_contain_text("Found on the web. Is it right?", timeout=6000); expect(g.locator(".check a")).to_have_attribute("href", "https://example.org/mohinga"); expect(g.frame_locator(".check iframe").get_by_text("mohinga calories")).to_be_visible(); step("what is not in the table is found on the web, with the page and the search beside it")
+        g.get_by_role("button", name="No, it is not Mohinga").click(); expect(d).to_contain_text("Instead of Mohinga"); g.keyboard.press("Escape"); expect(d).to_have_count(0); web.click(); expect(d).to_contain_text("525 kcal"); d.get_by_role("button", name="More").click(); expect(d.locator(".title")).to_contain_text("788 kcal"); g.wait_for_timeout(700); d.get_by_text("Where these numbers come from").click(); expect(d).to_contain_text("Found with a Google search"); g.keyboard.press("Escape"); expect(d).to_have_count(0); expect(web).to_contain_text("788"); step("no leads to the other foods, and the amount can be changed before it is settled")
+        g.get_by_role("button", name="Yes, right: Mohinga").click(); expect(g.locator(".check")).to_have_count(0); box.click(); box.fill("2 bowl mohinga"); expect(g.locator(".preview")).to_contain_text("1,050"); box.fill(""); step("after a yes it is known")
+        box.click(); box.fill("laphet thoke"); box.press("Enter"); expect(g.locator(".check iframe")).to_have_count(1, timeout=6000)  # left open, for the look at everything
 
         # everything can be reached and read
         axe = pathlib.Path(os.environ.get("AXE") or R / "node_modules/axe-core/axe.min.js")

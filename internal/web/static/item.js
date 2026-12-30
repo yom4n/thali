@@ -8,10 +8,10 @@ const FIRST = ["p", "c", "f", "fib"], REST = ["sug", "sat", "na", "k", "ca", "fe
 const plain = { katori: "katori", serving: "serving", tbsp: "tablespoon", tsp: "teaspoon" };
 const one = (u) => plain[u] || u;
 
-export function openItem(app, i, e) {
+export function openItem(app, i, e, wrong) {
   const day = app.day;
   if (i.state === "look") { toast("It is being looked up. This takes a few seconds."); return; }
-  sheet(i.name || i.raw, (body, close) => (i.state === "ask" ? choose(body, close) : edit(body, close)));
+  sheet(i.name || i.raw, (body, close) => (i.state === "ask" || wrong ? choose(body, close) : edit(body, close)));
 
   // which food is it?
   function choose(body, close, back) {
@@ -46,7 +46,7 @@ export function openItem(app, i, e) {
     const kcal = h("span", { class: "n num" }), amount = h("input", { type: "text", inputmode: "decimal", name: "amount", "aria-label": "Amount", class: "num", value: qty(v.qty), onfocus: () => { amount.value = String(v.qty); amount.select(); }, onblur: () => { amount.value = qty(v.qty); }, oninput: () => { const n = Number(amount.value.replace(",", ".")); if (n > 0 && n <= 5000) { v.qty = n; again(); } } });
     const facts = h("dl", { class: "facts" }), cells = {}; for (const k of [...FIRST, ...REST]) { cells[k] = h("dd", { class: "num" }); facts.append(h("div", { class: FIRST.includes(k) ? "" : "less" }, h("dt", {}, FIRST.includes(k) && h("i", { vars: { "--hue": `var(--${k})` } }), NAMES[k][0]), cells[k])); }
     const units = h("div", { class: "wrap", role: "group", "aria-label": "Unit" }), weigh = h("input", { class: "in few num", type: "text", inputmode: "decimal", name: "weight", onchange: () => { const g = Number(weigh.value.replace(",", ".")); if (!(g > 0 && g <= 2000)) { show(); return; } send({ qty: v.qty, unit: v.unit, weigh: g }); const u = food?.units.find((x) => x[0] === v.unit); if (u) u[1] = g; again(true); toast(`Remembered: 1 ${one(v.unit)} is ${num(g)} g`); } }), weighSay = h("span"), weighRow = h("label", { class: "row" }, weighSay, weigh);
-    const each = () => (v.unit === "g" || v.unit === "ml" ? 1 : food?.units.find((x) => x[0] === v.unit)?.[1] ?? i.grams / i.qty);
+    const each = () => (v.unit === "g" || v.unit === "ml" ? 1 : i.said && v.unit === i.unit ? i.grams / i.qty : food?.units.find((x) => x[0] === v.unit)?.[1] ?? i.grams / i.qty);
     const step = () => (v.unit === "g" || v.unit === "ml" ? (v.qty >= 100 ? 25 : 10) : v.qty >= 10 ? 1 : 0.5);
     const bump = (s) => { const d = step(), n = Math.round((s > 0 ? Math.floor(v.qty / d + 1e-6) + 1 : Math.ceil(v.qty / d - 1e-6) - 1) * d * 100) / 100; if (n <= 0 || n > 5000) return; v.qty = n; amount.value = qty(n); move(amount, [{ transform: `translateY(${s * 7}px)`, opacity: 0.3 }, { transform: "none", opacity: 1 }], 240); again(); };
     const show = () => { count(kcal, (per[0] || 0) * v.grams, (x) => `${whole(x)} kcal`); for (const k of [...FIRST, ...REST]) { const x = per[KEYS.indexOf(k)]; if (x === null) { cells[k].textContent = "not known"; continue; } if (first) cells[k].textContent = `${num(x * v.grams)} ${NAMES[k][1]}`; else count(cells[k], x * v.grams, (y) => `${num(y)} ${NAMES[k][1]}`); cells[k].now = x * v.grams; }
@@ -62,6 +62,7 @@ export function openItem(app, i, e) {
       h("div", {}, h("p", { class: "small muted", text: `You wrote “${e.text}” at ${logged(e.logged)}.` }), h("div", { class: "row" }, h("span", { text: "Eaten at" }), time), pills("Meal", MEALS, e.meal, (m) => { e.meal = m; day.change("PATCH", "/api/entry/" + e.id, { meal: m }); })),
       h("div", { class: "ends" }, h("button", { type: "button", class: "line", text: "It was something else", onclick: () => { clearTimeout(timer); choose(body, close, () => edit(body, close)); body.scrollTop = 0; } }), h("button", { type: "button", class: "plain", text: "Remove", onclick: () => { clearTimeout(timer); remove(close); } })));
     drawUnits(); show();
+    if (!i.food) { from.lastChild.replaceChildren(...(i.web ? ["Found with a Google search", ...i.web.sites.flatMap((s, n) => [n ? ", " : ": ", h("a", { href: s.url, target: "_blank", rel: "noreferrer", text: s.title })]), "."] : ["An estimate from the AI’s memory."]), " It is only kept as a food when you say that it is right."); return; }
     try { food = await get("/api/food/" + encodeURIComponent(i.food)); from.lastChild.textContent = `${food.source}.${food.made ? ` ${food.made}.` : ""}${i.guess ? " It is an estimate. If you have the pack or the menu, choose “It was something else” and enter its numbers." : ""}`; drawUnits(); show(); } catch { from.lastChild.textContent = "Your server does not answer at the moment."; }
   }
 }

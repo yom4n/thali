@@ -14,7 +14,7 @@ const many = { glass: "glasses", katori: "katoris", tbsp: "tbsp", tsp: "tsp", g:
 export const unit = (u, n) => (n > 1 ? many[u] || u + "s" : u);
 export function amount(i) {
   if (i.unit === "g" || i.unit === "ml") return `${whole(i.qty)} ${i.unit}`;
-  if (!i.grams) return `${qty(i.qty)} ${unit(i.unit, i.qty)}`.trim();
+  if (!i.grams || i.unit === "portion") return `${qty(i.qty)} ${unit(i.unit, i.qty)}`.trim();
   return `${qty(i.qty)} ${unit(i.unit, i.qty)}, ${num(i.grams)} g`;
 }
 

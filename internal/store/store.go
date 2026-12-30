@@ -40,6 +40,19 @@ type Item struct {
 	Per   food.Nutrients `json:"-"`
 	State string         `json:"state,omitempty"` // empty: fine, near: the closest match, look: the AI is asked, ask: only the owner knows
 	Guess bool           `json:"guess,omitempty"` // the AI estimated what is in it
+	Said  food.Claim     `json:"said,omitempty"`  // what the owner said is in it
+	Web   *Web           `json:"web,omitempty"`   // where the AI found it, until the owner says whether it is right
+}
+
+// Web is what came with an answer from a web search. Google wants its search suggestions to be shown beside the answer, and neither to be kept for longer than that.
+type Web struct {
+	Sites    []Site `json:"sites"`
+	Searches string `json:"-"` // HTML
+}
+
+type Site struct {
+	URL   string `json:"url"`
+	Title string `json:"title"`
 }
 
 // Mine is a food the owner or the AI added.
@@ -57,7 +70,7 @@ const schema = `
 CREATE TABLE IF NOT EXISTS entry (id TEXT PRIMARY KEY, day TEXT NOT NULL, meal TEXT NOT NULL, at TEXT NOT NULL, logged INTEGER NOT NULL, text TEXT NOT NULL, part TEXT NOT NULL DEFAULT '', gone INTEGER NOT NULL DEFAULT 0);
 CREATE INDEX IF NOT EXISTS entry_day ON entry(day);
 CREATE INDEX IF NOT EXISTS entry_part ON entry(part);
-CREATE TABLE IF NOT EXISTS item (id INTEGER PRIMARY KEY AUTOINCREMENT, entry TEXT NOT NULL REFERENCES entry(id), name TEXT NOT NULL, food TEXT NOT NULL, raw TEXT NOT NULL, qty REAL NOT NULL, unit TEXT NOT NULL, grams REAL NOT NULL, per TEXT NOT NULL, state TEXT NOT NULL, guess INTEGER NOT NULL DEFAULT 0, gone INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS item (id INTEGER PRIMARY KEY AUTOINCREMENT, entry TEXT NOT NULL REFERENCES entry(id), name TEXT NOT NULL, food TEXT NOT NULL, raw TEXT NOT NULL, qty REAL NOT NULL, unit TEXT NOT NULL, grams REAL NOT NULL, per TEXT NOT NULL, state TEXT NOT NULL, guess INTEGER NOT NULL DEFAULT 0, gone INTEGER NOT NULL DEFAULT 0, said TEXT NOT NULL DEFAULT '', sites TEXT NOT NULL DEFAULT '', searches TEXT NOT NULL DEFAULT '');
 CREATE INDEX IF NOT EXISTS item_entry ON item(entry);
 CREATE TABLE IF NOT EXISTS mine (id TEXT PRIMARY KEY, food TEXT NOT NULL, by TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS called (name TEXT PRIMARY KEY, food TEXT NOT NULL);
@@ -81,6 +94,17 @@ func Open(dir string) (*Store, error) {
 	if _, err := db.Exec(schema); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("the diary cannot be opened: %w", err)
+	}
+	for _, c := range []string{"said", "sites", "searches"} { // a diary from before 1.2 has no such columns
+		var n int
+		err := db.QueryRow("SELECT COUNT(*) FROM pragma_table_info('item') WHERE name=?", c).Scan(&n)
+		if err == nil && n == 0 {
+			_, err = db.Exec("ALTER TABLE item ADD COLUMN " + c + " TEXT NOT NULL DEFAULT ''")
+		}
+		if err != nil {
+			db.Close()
+			return nil, fmt.Errorf("the diary cannot be brought up to date: %w", err)
+		}
 	}
 	return &Store{db, dir}, nil
 }
@@ -123,18 +147,42 @@ func (s *Store) Log(message string, list []Entry) (fresh bool, err error) {
 }
 
 func put(t *sql.Tx, entry string, i Item) error {
-	per, _ := json.Marshal(i.Per)
-	_, err := t.Exec("INSERT INTO item (entry,name,food,raw,qty,unit,grams,per,state,guess) VALUES (?,?,?,?,?,?,?,?,?,?)", entry, i.Name, i.Food, i.Raw, i.Qty, i.Unit, i.Grams, string(per), i.State, i.Guess)
+	_, err := t.Exec("INSERT INTO item (entry,raw,"+itemSets+") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", append([]any{entry, i.Raw}, i.sets()...)...)
 	return err
 }
 
-const itemCols = "i.id,i.name,i.food,i.raw,i.qty,i.unit,i.grams,i.per,i.state,i.guess"
+const (
+	itemCols = "i.id,i.name,i.food,i.raw,i.qty,i.unit,i.grams,i.per,i.state,i.guess,i.said,i.sites,i.searches"
+	itemSets = "name,food,qty,unit,grams,per,state,guess,said,sites,searches"
+)
+
+// sets gives the values for itemSets.
+func (i Item) sets() []any {
+	per, _ := json.Marshal(i.Per)
+	var said, sites []byte
+	var searches string
+	if len(i.Said) > 0 {
+		said, _ = json.Marshal(i.Said)
+	}
+	if i.Web != nil {
+		sites, _ = json.Marshal(i.Web.Sites)
+		searches = i.Web.Searches
+	}
+	return []any{i.Name, i.Food, i.Qty, i.Unit, i.Grams, string(per), i.State, i.Guess, string(said), string(sites), searches}
+}
 
 func scan(r interface{ Scan(...any) error }, more ...any) (i Item, err error) {
-	var per string
-	err = r.Scan(append(more, &i.ID, &i.Name, &i.Food, &i.Raw, &i.Qty, &i.Unit, &i.Grams, &per, &i.State, &i.Guess)...)
+	var per, said, sites, searches string
+	err = r.Scan(append(more, &i.ID, &i.Name, &i.Food, &i.Raw, &i.Qty, &i.Unit, &i.Grams, &per, &i.State, &i.Guess, &said, &sites, &searches)...)
 	if err == nil {
 		err = json.Unmarshal([]byte(per), &i.Per)
+	}
+	if err == nil && said != "" {
+		err = json.Unmarshal([]byte(said), &i.Said)
+	}
+	if err == nil && sites != "" {
+		i.Web = &Web{Searches: searches}
+		err = json.Unmarshal([]byte(sites), &i.Web.Sites)
 	}
 	return
 }
@@ -187,14 +235,12 @@ func (s *Store) Item(id int64) (i Item, day string, err error) {
 }
 
 func (s *Store) SetItem(i Item) error {
-	per, _ := json.Marshal(i.Per)
-	return one(s.db.Exec("UPDATE item SET name=?,food=?,qty=?,unit=?,grams=?,per=?,state=?,guess=? WHERE id=?", i.Name, i.Food, i.Qty, i.Unit, i.Grams, string(per), i.State, i.Guess, i.ID))
+	return one(s.db.Exec("UPDATE item SET ("+itemSets+")=(?,?,?,?,?,?,?,?,?,?,?) WHERE id=?", append(i.sets(), i.ID)...))
 }
 
 // Settle writes what was found out about an item, unless the owner was faster.
 func (s *Store) Settle(i Item) error {
-	per, _ := json.Marshal(i.Per)
-	_, err := s.db.Exec("UPDATE item SET name=?,food=?,qty=?,unit=?,grams=?,per=?,state=?,guess=? WHERE id=? AND state='look'", i.Name, i.Food, i.Qty, i.Unit, i.Grams, string(per), i.State, i.Guess, i.ID)
+	_, err := s.db.Exec("UPDATE item SET ("+itemSets+")=(?,?,?,?,?,?,?,?,?,?,?) WHERE id=? AND state='look'", append(i.sets(), i.ID)...)
 	return err
 }
 

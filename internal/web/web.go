@@ -21,6 +21,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"thali/internal/ai"
@@ -49,11 +50,13 @@ type Server struct {
 	mu    sync.Mutex
 	watch map[chan string]bool
 	busy  sync.WaitGroup
+
+	began, changes atomic.Int64 // see rev
 }
 
 var meals = []string{"breakfast", "lunch", "snacks", "dinner"}
 
-const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+const csp = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 type problem struct {
 	code int
@@ -136,6 +139,7 @@ func (s *Server) Handler() http.Handler {
 	on("PUT /api/ai", s.setAI)
 	api.HandleFunc("GET /api/live", s.live)
 	api.HandleFunc("GET /api/diary.csv", s.export)
+	api.HandleFunc("GET /api/item/{id}/searches", s.searches)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
@@ -175,6 +179,7 @@ func (s *Server) Handler() http.Handler {
 // ---- telling the other devices
 
 func (s *Server) tell(day string) {
+	s.changes.Add(1)
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for c := range s.watch {
@@ -230,10 +235,17 @@ func (s *Server) live(w http.ResponseWriter, r *http.Request) {
 
 // ---- a day
 
+// rev numbers what the pages get, because an older answer can arrive after a newer one. The first number is this run of the program: after a restart they start again.
+func (s *Server) rev() [2]int64 {
+	s.began.CompareAndSwap(0, time.Now().UnixMilli())
+	return [2]int64{s.began.Load(), s.changes.Load()}
+}
+
 type itemView struct {
 	store.Item
 	N       food.Nutrients `json:"n"`
-	Options []option       `json:"options,omitempty"` // when only the owner knows which
+	Options []option       `json:"options,omitempty"`  // when only the owner knows which
+	Shows   bool           `json:"searches,omitempty"` // Google's searches belong beside it
 }
 
 type option struct {
@@ -275,6 +287,7 @@ func (s *Server) options(raw string) (out []option) {
 }
 
 func (s *Server) view(day string) (any, error) {
+	rev := s.rev() // before it is read: what is written meanwhile gets a number of its own
 	list, err := s.Store.Days(day, day)
 	if err != nil {
 		return nil, err
@@ -290,7 +303,7 @@ func (s *Server) view(day string) (any, error) {
 	for _, e := range list {
 		v := entryView{Entry: e}
 		for _, i := range e.Items {
-			iv := itemView{Item: i, N: i.Per.Of(i.Grams)}
+			iv := itemView{Item: i, N: i.Per.Of(i.Grams), Shows: i.Web != nil && i.Web.Searches != ""}
 			if i.State == "ask" {
 				iv.Options = s.options(i.Raw)
 			}
@@ -309,7 +322,7 @@ func (s *Server) view(day string) (any, error) {
 	}
 	sum, known := food.Totals(all)
 	t := s.targets()
-	return map[string]any{"day": day, "meals": out, "sum": sum, "known": known, "targets": t, "needs": needs(t.Sex, t.Fib)}, nil
+	return map[string]any{"rev": rev, "day": day, "meals": out, "sum": sum, "known": known, "targets": t, "needs": needs(t.Sex, t.Fib)}, nil
 }
 
 func (s *Server) day(r *http.Request) (any, error) {
@@ -446,7 +459,7 @@ func (s *Server) yesterday(q said, now time.Time) (m parse.Message, err error) {
 	for _, x := range list {
 		for _, i := range x.Items {
 			if f := s.Table.Get(i.Food); x.Meal == meal && f != nil && i.State == "" {
-				e.Items = append(e.Items, parse.Item{Raw: i.Raw, Food: f, Qty: i.Qty, Unit: i.Unit, Grams: i.Grams, Score: 1, Said: true})
+				e.Items = append(e.Items, parse.Item{Raw: i.Raw, Food: f, Qty: i.Qty, Unit: i.Unit, Grams: i.Grams, Score: 1, Said: true, Claim: i.Said, Exact: &i.Per})
 			}
 		}
 	}
@@ -488,8 +501,12 @@ func (s *Server) read(r *http.Request) (any, error) {
 			p := previewItem{Raw: i.Raw, Qty: i.Qty, Unit: i.Unit, Grams: i.Grams, Sure: i.Score >= parse.Sure}
 			p.Look = !p.Sure && (off == "" || s.packed(i.Raw))
 			if i.Food != nil {
-				n := i.Food.Per.Of(i.Grams)
+				n := i.Per().Of(i.Grams)
 				p.Name, p.N = i.Food.Name, &n
+				all = append(all, n)
+			} else if len(i.Claim) > 0 {
+				n := only(i.Claim, 100)
+				p.N = &n
 				all = append(all, n)
 			}
 			v.Items = append(v.Items, p)
@@ -519,18 +536,16 @@ func (s *Server) log(r *http.Request) (any, error) {
 	for n, e := range m.Entries {
 		x := store.Entry{ID: q.ID + "-" + strconv.Itoa(n), Day: e.Day, Meal: e.Meal, At: e.At, Logged: time.Now().UnixMilli(), Text: q.Text}
 		for _, i := range e.Items {
-			it := store.Item{Name: i.Raw, Raw: i.Raw, Qty: i.Qty, Unit: i.Unit, Grams: i.Grams}
+			it := store.Item{Name: i.Raw, Raw: i.Raw, Qty: i.Qty, Unit: i.Unit, Grams: i.Grams, Said: i.Claim}
 			if i.Food != nil {
-				it.Name, it.Food, it.Per, it.Guess = i.Food.Name, i.Food.ID, i.Food.Per, strings.HasPrefix(i.Food.ID, "ai-")
+				it.Name, it.Food, it.Per, it.Guess = i.Food.Name, i.Food.ID, i.Per(), strings.HasPrefix(i.Food.ID, "ai-")
 			}
 			switch {
 			case i.Food != nil && i.Score >= parse.Sure:
 			case off == "" || s.packed(i.Raw):
 				it.State, it.Unit, look = "look", i.Own, true
-			case i.Food != nil:
-				it.State = "near"
 			default:
-				it.State = "ask"
+				s.alone(&it)
 			}
 			x.Items = append(x.Items, it)
 		}
@@ -573,7 +588,7 @@ func (s *Server) lookUp(text string) {
 	}
 	parts := []ai.Asked{}
 	for _, i := range wait {
-		a := ai.Asked{Said: i.Raw, Qty: i.Qty, Unit: i.Unit}
+		a := ai.Asked{Said: i.Raw, Qty: i.Qty, Unit: i.Unit, Holds: i.Said}
 		for _, h := range s.Table.Search(i.Raw, 8) {
 			if h.Score > 0.35 {
 				a.Likely = append(a.Likely, h.Food)
@@ -589,40 +604,83 @@ func (s *Server) lookUp(text string) {
 			text += "\n" + i.Raw
 		}
 	}
-	ctx, stop := context.WithTimeout(context.Background(), 2*time.Minute)
+	ctx, stop := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer stop()
-	found, err := s.Brain.Ask(ctx, text, parts)
+	found, from, err := s.Brain.Ask(ctx, text, parts)
+	if err != nil {
+		log.Print("the AI: ", err)
+	}
 	for n, i := range wait {
-		if err != nil {
-			log.Print("the AI: ", err)
-			i.State = "ask"
-			if f := s.Table.Get(i.Food); f != nil {
-				i.State = "near"
+		if err != nil || len(found[n]) == 0 { // or the AI says it is no food. The owner has the last word.
+			if f := s.Table.Get(i.Food); f != nil && err != nil {
 				_, i.Unit = s.Table.Weight(f, i.Qty, i.Unit)
+			} else {
+				i.Food = ""
 			}
+			s.alone(&i)
 			s.Store.Settle(i)
 			continue
 		}
 		var with []store.Item
 		for _, f := range found[n] {
-			id, guess := f.ID, false
-			if id == "" {
-				id, guess = s.remember(f, i.Raw, len(found[n]) == 1), true
+			it := store.Item{Name: f.Name, Food: f.ID, Raw: i.Raw, Qty: f.Qty, Unit: f.Unit, Grams: f.Grams, Per: f.Per, State: "near", Guess: f.ID == "" || strings.HasPrefix(f.ID, "ai-")}
+			if len(found[n]) > 1 {
+				it.Raw = f.Name // what was said does not mean this one alone
+			} else {
+				it.Said = i.Said
+				believe(&it)
 			}
-			with = append(with, store.Item{Name: f.Name, Food: id, Raw: i.Raw, Qty: f.Qty, Unit: f.Unit, Grams: f.Grams, Per: f.Per, Guess: guess || strings.HasPrefix(id, "ai-")})
-		}
-		if with == nil { // the AI says it is no food. The owner has the last word.
-			i.State = "ask"
-			s.Store.Settle(i)
-			continue
+			if from != nil && f.ID == "" {
+				it.Web = &store.Web{Searches: from.Searches}
+				for _, x := range from.Sites {
+					it.Web.Sites = append(it.Web.Sites, store.Site(x))
+				}
+			}
+			with = append(with, it)
 		}
 		if err := s.Store.Replace(i.ID, with); err != nil {
 			log.Print("the AI: ", err)
-		} else if len(with) == 1 && !with[0].Guess { // next time it is known at once
-			s.call(i.Raw, with[0].Food)
 		}
 	}
 	s.tellOf(wait)
+}
+
+// alone settles a food when nobody else can be asked: by what the owner said is in it, by the closest one of the table, or not at all.
+func (s *Server) alone(i *store.Item) {
+	if s.Table.Get(i.Food) != nil {
+		i.State = "near"
+		return
+	}
+	i.State = "ask"
+	if _, ok := i.Said["kcal"]; !ok || !(i.Qty > 0) {
+		return
+	}
+	i.State, i.Grams = "", 100*i.Qty // nobody knows how much it weighed, and it does not matter
+	if i.Unit == "g" || i.Unit == "ml" {
+		i.Grams = i.Qty
+	} else if i.Unit == "" {
+		i.Unit = "portion"
+	}
+	i.Per = only(i.Said, i.Grams)
+	s.keep(i, "Numbers from you")
+}
+
+// only is a food of which nothing is known but what the owner said.
+func only(c food.Claim, grams float64) (per food.Nutrients) {
+	for k := range per {
+		per[k] = math.NaN()
+		if v, ok := c[food.Keys[k]]; ok {
+			per[k] = v * 100 / grams
+		}
+	}
+	return
+}
+
+// believe puts what the owner said in the place of what was found, as far as it can be true.
+func believe(i *store.Item) {
+	if per, grams, ok := i.Said.On(i.Per, i.Grams, i.Unit == "g" || i.Unit == "ml"); ok && grams <= parse.Most {
+		i.Per, i.Grams = per, grams
+	}
 }
 
 func (s *Server) tellOf(list []store.Item) {
@@ -694,6 +752,15 @@ func (s *Server) readLabels(wait []store.Item) (rest []store.Item) {
 			it.Qty, it.Unit, a.sure = 1, "", false
 			it.Grams, it.Unit = s.Table.Weight(f, 1, "")
 		}
+		if had := it.Per.Of(it.Grams); len(i.Said) > 0 {
+			it.Said = i.Said
+			believe(&it)
+			for k, v := range i.Said { // another flavour, or another pack
+				if h := had[slices.Index(food.Keys, k)]; math.Abs(h-v) > 0.3*v+1 {
+					a.sure = false
+				}
+			}
+		}
 		if !a.sure {
 			it.State = "near"
 			names := map[string]bool{f.Name: true}
@@ -729,23 +796,39 @@ func (s *Server) shelve(p label.Product, like *food.Food, raw string, sure bool)
 	return s.Table.Get(x.ID)
 }
 
-// remember keeps an estimate as a food, so that the same dish has the same values next time.
-func (s *Server) remember(f ai.Found, raw string, alone bool) string {
-	id := "ai-" + strings.Join(food.Words(f.Name), "-")
-	x := food.Food{ID: id, Name: f.Name, Source: "Estimated by AI", Per: f.Per, Units: []food.Unit{{Name: "serving", Grams: f.Grams / f.Qty}}}
-	if f.Unit != "g" && f.Unit != "ml" {
-		x.Units[0].Name = f.Unit
-	} else {
-		x.Units[0].Grams = f.Grams
+// keep makes a food of the owner out of an item, so that the same words mean the same values next time.
+func (s *Server) keep(i *store.Item, source string) error {
+	name := i.Name
+	if i.Food != "" && len(i.Said) > 0 { // the food of the table, but with other numbers
+		name = i.Raw
 	}
-	if alone {
+	w := food.Words(name)
+	if len(w) == 0 || !(i.Qty > 0) {
+		return bad("Give it a name.")
+	}
+	first := []rune(name)
+	name = strings.ToUpper(string(first[:1])) + string(first[1:])
+	id := "me-"
+	if i.Guess {
+		id = "ai-"
+	}
+	x := food.Food{ID: id + strings.Join(w, "-"), Name: name, Source: source, Per: i.Per, Units: []food.Unit{{Name: i.Unit, Grams: i.Grams / i.Qty}}}
+	if i.Unit == "g" || i.Unit == "ml" {
+		x.Units[0] = food.Unit{Name: "serving", Grams: i.Grams}
+	}
+	if raw := strings.ToLower(i.Raw); len(food.Words(raw)) <= 5 {
 		x.Aliases = []string{raw}
 	}
-	if err := s.Store.Learn(store.Mine{Food: x, By: "ai"}); err != nil {
-		log.Print(err)
+	by := "me"
+	if i.Guess {
+		by = "ai"
+	}
+	if err := s.Store.Learn(store.Mine{Food: x, By: by}); err != nil {
+		return err
 	}
 	s.Table.Learn(x)
-	return id
+	i.Name, i.Food = name, x.ID
+	return nil
 }
 
 func (s *Server) call(raw, id string) {
@@ -793,21 +876,34 @@ func (s *Server) change(r *http.Request) (any, error) {
 			return nil, bad("There is no such food.")
 		}
 		asked := i.State != "" || i.Raw != "" && i.Food != f.ID
-		i.Name, i.Food, i.Per, i.State, i.Guess = f.Name, f.ID, f.Per, "", strings.HasPrefix(f.ID, "ai-")
+		i.Name, i.Food, i.Per, i.State, i.Guess, i.Web = f.Name, f.ID, f.Per, "", strings.HasPrefix(f.ID, "ai-"), nil
 		if q.Qty == nil && q.Unit == nil {
 			unit := i.Unit
 			i.Grams, i.Unit = s.Table.Weight(f, i.Qty, unit)
+			believe(&i)
 		}
 		if asked {
 			s.call(i.Raw, f.ID)
 		}
 	}
-	if q.Known && s.Table.Get(i.Food) != nil {
-		if i.State != "" {
+	if q.Known && i.State == "near" {
+		switch {
+		case i.Food == "" || len(i.Said) > 0:
+			from := "Estimated by AI, and you said it is right"
+			if i.Web != nil {
+				from = "Found on the web, and you said it is right"
+			} else if !i.Guess {
+				from = "Numbers from you"
+			}
+			if err := s.keep(&i, from); err != nil {
+				return nil, err
+			}
+		case s.Table.Get(i.Food) != nil:
 			s.call(i.Raw, i.Food)
 		}
-		i.State = ""
+		i.State, i.Web = "", nil
 	}
+	was := i
 	if q.Qty != nil {
 		i.Qty = *q.Qty
 	}
@@ -829,8 +925,19 @@ func (s *Server) change(r *http.Request) (any, error) {
 		if !(i.Qty > 0 && i.Qty <= 5000) {
 			return nil, bad("That amount cannot be right.")
 		}
-		if f := s.Table.Get(i.Food); f != nil {
+		f := s.Table.Get(i.Food)
+		switch {
+		case q.Weigh == nil && i.Unit == was.Unit && was.Qty > 0 && (f == nil || len(i.Said) > 0): // twice what it was
+			i.Grams = was.Grams * i.Qty / was.Qty
+		case f != nil:
 			i.Grams, i.Unit = s.Table.Weight(f, i.Qty, i.Unit)
+		case i.Unit == "g" || i.Unit == "ml":
+			i.Grams = i.Qty
+		default:
+			return nil, bad("Say first whether this is the right food.")
+		}
+		if was.Grams > 0 && len(i.Said) > 0 {
+			i.Said = i.Said.Times(i.Grams / was.Grams)
 		}
 	}
 	if !(i.Grams > 0 && i.Grams <= parse.Most) && i.State == "" {
@@ -841,6 +948,25 @@ func (s *Server) change(r *http.Request) (any, error) {
 	}
 	s.tell(day)
 	return s.view(day)
+}
+
+// searches is what Google wants to be shown beside an answer from its search, as a page of its own that can do nothing but link to Google.
+func (s *Server) searches(w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-popups allow-popups-to-escape-sandbox")
+	h.Set("X-Frame-Options", "SAMEORIGIN")
+	h.Set("Cache-Control", "no-store")
+	h.Set("Content-Type", "text/html; charset=utf-8")
+	var i store.Item
+	id, err := number(r, "id")
+	if err == nil {
+		i, _, err = s.Store.Item(id)
+	}
+	if err != nil || i.Web == nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	io.WriteString(w, `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Google searches</title><base target="_blank"><style>body{margin:0}</style>`+i.Web.Searches)
 }
 
 func (s *Server) itemGone(gone bool) func(*http.Request) (any, error) {
@@ -1046,7 +1172,7 @@ func (s *Server) settings(r *http.Request) (any, error) {
 			return nil, err
 		}
 	}
-	return map[string]any{"targets": s.targets(), "ai": map[string]any{"who": who, "problem": why, "spare": s.Default.Claude != "" || s.Default.Gemini != ""}, "apps": s.Apps, "usual": usual, "version": s.Version, "build": s.Build}, nil
+	return map[string]any{"targets": s.targets(), "ai": map[string]any{"who": who, "problem": why, "search": s.Brain.Searches(), "spare": s.Default.Claude != "" || s.Default.Gemini != ""}, "apps": s.Apps, "usual": usual, "version": s.Version, "build": s.Build}, nil
 }
 
 func (s *Server) setTargets(r *http.Request) (any, error) {
@@ -1099,7 +1225,7 @@ func (s *Server) setAI(r *http.Request) (any, error) {
 	}
 	s.Brain.Use(s.Keys())
 	who, why := s.Brain.State()
-	return map[string]string{"who": who, "problem": why}, nil
+	return map[string]any{"who": who, "problem": why, "search": s.Brain.Searches()}, nil
 }
 
 // export gives the whole diary as a table for a spreadsheet.

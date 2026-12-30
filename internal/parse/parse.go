@@ -27,8 +27,18 @@ type Item struct {
 	Unit  string
 	Grams float64
 	Score float64
-	Said  bool   // an amount was said
-	Own   string // the unit as it was said. Unit is filled in when there is none.
+	Said  bool            // an amount was said
+	Own   string          // the unit as it was said. Unit is filled in when there is none.
+	Claim food.Claim      // what was said to be in it
+	Exact *food.Nutrients // in 100 g, when it is not what the table says
+}
+
+// Per is what 100 g of it hold.
+func (i Item) Per() food.Nutrients {
+	if i.Exact != nil {
+		return *i.Exact
+	}
+	return i.Food.Per
 }
 
 type Entry struct {
@@ -77,13 +87,15 @@ const (
 	number
 	stop // a comma, a new line
 	mark // a meal, a time or a day
+	fact // what is in a food
 )
 
 type token struct {
-	kind kind
-	text string
-	num  float64
-	mark marker
+	kind  kind
+	text  string
+	num   float64
+	mark  marker
+	claim claim
 }
 
 type marker struct {
@@ -210,31 +222,48 @@ func tokens(text string, now time.Time) (out []token) {
 
 // event is what the first reading finds, in the order it was said.
 type event struct {
-	items []Item
-	mark  *marker
-	stop  bool
+	items  []Item
+	mark   *marker
+	stop   bool
+	claims []claim
 }
 
 type reader struct {
-	t     *food.Table
-	tok   []token
-	out   []event
-	qty   float64 // said, and not used yet
-	unit  string
-	size  string
-	loose []string // words nobody knows yet
-	skip  bool     // "no ..."
-	last  int      // the event of the food just read, or -1: what follows may still belong to it
+	t      *food.Table
+	tok    []token
+	out    []event
+	qty    float64 // said, and not used yet
+	unit   string
+	size   string
+	loose  []string // words nobody knows yet
+	skip   bool     // "no ..."
+	claims []claim  // said about the food that comes next
+	last   int      // the event of the food just read, or -1: what follows may still belong to it
 }
 
 // Parse reads a message. now is the time on the phone.
 func Parse(t *food.Table, text string, now time.Time) Message {
-	r := &reader{t: t, tok: tokens(text, now), last: -1}
+	said := tokens(text, now)
+	if tok, any := claims(t, said); any {
+		if m := read(t, tok, now); len(m.Entries) > 0 {
+			return m
+		} // only "25g protein": then that is the food
+	}
+	return read(t, said, now)
+}
+
+func read(t *food.Table, tok []token, now time.Time) Message {
+	r := &reader{t: t, tok: tok, last: -1}
 	for i := 0; i < len(r.tok); {
 		i += r.step(i)
 	}
 	r.flush()
-	return group(t, r.out, now)
+	for i := range r.out {
+		r.out[i].share()
+	}
+	m := group(t, r.out, now)
+	m.believe()
+	return m
 }
 
 func (r *reader) words(i, n int) (w []string) {
@@ -252,6 +281,10 @@ func (r *reader) words(i, n int) (w []string) {
 
 func (r *reader) step(i int) int {
 	x := r.tok[i]
+	if x.kind == fact {
+		r.claim(x.claim)
+		return 1
+	}
 	if x.kind == stop {
 		r.flush()
 		r.end()
@@ -273,13 +306,23 @@ func (r *reader) step(i int) int {
 		if w == nil || n == 1 && (x.kind == number || (filler[x.text] || between[x.text])) {
 			continue
 		}
-		if f, combo, sure := r.t.Named(w); sure == 1 || sure > 0 && !r.known(w) {
+		if f, combo, sure := r.t.Named(w); sure >= 0.98 || sure > 0 && !r.known(w) {
+			if k := r.kind(i); k > 0 && n <= k {
+				r.flush()
+				r.loose, r.last = r.words(i, k), -1
+				return k
+			}
 			r.found(i, n, f, combo, sure)
 			return n
 		}
 	}
 	if x.kind == number {
 		return r.number(i, x.num)
+	}
+	if k := r.kind(i); k > 0 {
+		r.flush()
+		r.loose, r.last = r.words(i, k), -1
+		return k
 	}
 	w := x.text
 	if m, ok := meals[w]; ok {
@@ -483,7 +526,7 @@ func (r *reader) trails(i, used int) bool {
 		if x.kind == stop || x.kind == mark || between[x.text] || meals[x.text] != "" {
 			return true
 		}
-		if x.kind == number || units[x.text] != "" || filler[x.text] || sizes[x.text] != "" {
+		if x.kind == number || x.kind == fact || units[x.text] != "" || filler[x.text] || sizes[x.text] != "" {
 			continue
 		}
 		// a food comes. Said like "roti 2 dal 1", the last word is a number or a unit
@@ -580,7 +623,8 @@ func (r *reader) found(i, n int, f *food.Food, combo []food.Portion, sure float6
 	for k := range items {
 		items[k].Said = said
 	}
-	r.out = append(r.out, event{items: items})
+	r.out = append(r.out, event{items: items, claims: r.claims})
+	r.claims = nil
 	r.last = len(r.out) - 1
 	r.qty, r.unit, r.size = 0, "", ""
 }
@@ -680,7 +724,8 @@ func (r *reader) flush() {
 	if q == 0 {
 		q = 1
 	}
-	r.out = append(r.out, event{items: []Item{{Raw: raw, Qty: min(q, Most), Unit: r.unit, Said: r.qty > 0 || r.unit != ""}}})
+	r.out = append(r.out, event{items: []Item{{Raw: raw, Qty: min(q, Most), Unit: r.unit, Said: r.qty > 0 || r.unit != ""}}, claims: r.claims})
+	r.claims = nil
 	r.last = -1
 	r.qty, r.unit, r.size = 0, "", ""
 }

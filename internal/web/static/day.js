@@ -1,6 +1,6 @@
 // One day: the plate that fills, and the meals.
 import { h, icon, flip, count, move, glide, store, toast, GLIDE, LEAVE, still } from "./dom.js";
-import { get, call, kept } from "./api.js";
+import { get, call, kept, older } from "./api.js";
 import { MEALS, MACROS, NAMES, at, whole, num, amount, clock, logged, today, shift, dateOf, dayName, mealName } from "./words.js";
 import { openItem } from "./item.js";
 
@@ -54,7 +54,7 @@ export class Day {
 
   // show draws a day as the server sees it.
   show(v, { still: quick, arriving } = {}) {
-    const same = JSON.stringify(v); if (same === this.shown) return; this.shown = same; const before = this.data; this.data = v; store.set("targets", v.targets);
+    if (older(v, this.data)) return; const same = JSON.stringify({ ...v, rev: 0 }); if (same === this.shown) { this.data = v; return; } this.shown = same; const before = this.data; this.data = v; store.set("targets", v.targets);
     this.fill(v, before?.day === v.day ? before : null);
     const draw = () => { this.hello.hidden = v.targets.set; this.meals.replaceChildren(...v.meals.map((m) => this.meal(m))); };
     if (quick) draw(); else flip(this.node, draw, { quiet: arriving });
@@ -75,12 +75,21 @@ export class Day {
   meal(m) {
     const k = at(m.sum, "kcal") || 0;
     return h("section", { class: "meal", "data-key": "meal-" + m.id, id: "meal-" + m.id }, h("header", {}, h("h2", { text: mealName(m.id) }), m.entries.length ? h("span", { class: "num", text: `${whole(k)} kcal, ${whole(at(m.sum, "p") || 0)} g protein` }) : ""),
-      m.entries.length ? m.entries.map((e) => h("div", { class: "entry", "data-key": "entry-" + e.id }, h("span", { class: "when num", text: e.at ? clock(e.at) : `Written down at ${logged(e.logged)}` }), e.items.map((i) => this.item(i, e, m.id)))) : h("button", { type: "button", class: "none", "data-key": "none-" + m.id, onclick: () => this.app.composer.write(m.id) }, "Nothing yet", h("span", { class: "sr", text: `, write down ${mealName(m.id).toLowerCase()}` })));
+      m.entries.length ? m.entries.map((e) => h("div", { class: "entry", "data-key": "entry-" + e.id }, h("span", { class: "when num", text: e.at ? clock(e.at) : `Written down at ${logged(e.logged)}` }), e.items.flatMap((i) => this.item(i, e, m.id)))) : h("button", { type: "button", class: "none", "data-key": "none-" + m.id, onclick: () => this.app.composer.write(m.id) }, "Nothing yet", h("span", { class: "sr", text: `, write down ${mealName(m.id).toLowerCase()}` })));
   }
   item(i, e, meal) {
     const look = i.state === "look", ask = i.state === "ask", near = i.state === "near";
-    return h("button", { type: "button", class: "item" + (look ? " looking" : ""), "data-key": "item-" + i.id, onclick: () => openItem(this.app, i, { ...e, meal }) }, h("b", { text: look || ask ? i.raw : i.name }), h("span", { class: "n num", text: look || ask ? "" : whole(at(i.n, "kcal") || 0) }),
-      h("small", { class: ask || near ? "ask" : "num", text: look ? "Looking it up" : ask ? "Which one is it?" : near ? "Closest match. Is it right?" : amount(i) }), h("small", { class: "num", text: look || ask ? "" : `${num(at(i.n, "p") || 0)} g protein` }));
+    const row = h("button", { type: "button", class: "item" + (look ? " looking" : ""), "data-key": "item-" + i.id, onclick: () => openItem(this.app, i, { ...e, meal }) }, h("b", { text: look || ask ? i.raw : i.name }), h("span", { class: "n num", text: look || ask ? "" : whole(at(i.n, "kcal") || 0) }),
+      h("small", { class: ask || near ? "ask" : "num", text: look ? "Looking it up" : ask ? "Which one is it?" : near ? (i.web ? "Found on the web. Is it right?" : i.guess ? "An AI estimate. Is it right?" : "Closest match. Is it right?") : amount(i) }), h("small", { class: "num", text: look || ask ? "" : `${num(at(i.n, "p") || 0)} g protein` }));
+    return near ? [row, this.check(i, e, meal)] : [row];
+  }
+  // check asks whether what was found is right. Nothing is learnt before that.
+  check(i, e, meal) {
+    const g = (k, name) => (at(i.n, k) === null ? "" : `${num(at(i.n, k))} g ${name}`), sites = (i.web?.sites || []).flatMap((s, n) => [n ? ", " : "", h("a", { href: s.url, target: "_blank", rel: "noreferrer", text: s.title })]);
+    return h("div", { class: "check", "data-key": "check-" + i.id }, h("p", { class: "small muted num", text: [amount(i), g("c", "carbs"), g("f", "fat")].filter(Boolean).join(", ") }),
+      h("p", { class: "small muted" }, ...(sites.length ? ["From ", ...sites] : [i.web ? "The page is not named." : i.guess ? "From the AI’s memory, not from a page." : `You wrote “${i.raw}”.`])),
+      i.searches && h("iframe", { src: `/api/item/${i.id}/searches`, title: "Google searches for this", loading: "lazy", sandbox: "allow-popups allow-popups-to-escape-sandbox" }),
+      h("div", { class: "answer" }, h("button", { type: "button", class: "line", text: "Yes, right", "aria-label": `Yes, right: ${i.name}`, onclick: async () => { if (await this.change("PATCH", "/api/item/" + i.id, { known: true })) toast(`${i.name} is known from now on`); } }), h("button", { type: "button", class: "plain", text: "No", "aria-label": `No, it is not ${i.name}`, onclick: () => openItem(this.app, i, { ...e, meal }, true) })));
   }
 
   // ---- the week

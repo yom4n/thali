@@ -13,7 +13,9 @@ export async function call(method, path, body, { signal } = {}) {
 export const get = (path, more) => call("GET", path, undefined, more);
 
 // Days are kept, so that one that was open before shows at once while the server is asked again.
-export const kept = { get: (d) => store.get("days", {})[d], put(v) { const all = store.get("days", {}); all[v.day] = v; const k = Object.keys(all).sort(); while (k.length > 21) delete all[k.shift()]; store.set("days", all); } };
+// An answer that was overtaken on its way does not replace the newer one.
+export const older = (v, than) => !!v?.rev && !!than?.rev && v.day === than.day && v.rev[0] === than.rev[0] && v.rev[1] < than.rev[1];
+export const kept = { get: (d) => store.get("days", {})[d], put(v) { const all = store.get("days", {}); if (older(v, all[v.day])) return; all[v.day] = v; const k = Object.keys(all).sort(); while (k.length > 21) delete all[k.shift()]; store.set("days", all); } };
 
 // Messages written without a connection wait here, with the time at which they were written.
 export const outbox = {

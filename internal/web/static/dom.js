@@ -48,7 +48,7 @@ export function flip(root, change, { quiet } = {}) {
   }
   for (const [, o] of was) {
     if (o.up && was.has(o.up)) continue; // it leaves with what it was in
-    const g = o.n.cloneNode(true); g.removeAttribute("data-key"); g.setAttribute("aria-hidden", "true"); g.inert = true; g.classList.add("leaving");
+    const g = o.n.cloneNode(true); for (const f of g.querySelectorAll("iframe")) f.removeAttribute("src"); g.removeAttribute("data-key"); g.setAttribute("aria-hidden", "true"); g.inert = true; g.classList.add("leaving");
     for (const [k, v] of Object.entries({ top: o.top, left: o.left, width: o.w })) g.style.setProperty(k, v + "px");
     root.append(g); g.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(0.97)" }], { duration: 180, easing: LEAVE, fill: "forwards" }).finished.catch(() => {}).then(() => g.remove());
   }

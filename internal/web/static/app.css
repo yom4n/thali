@@ -93,6 +93,8 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .leaving { position: absolute; margin: 0; pointer-events: none; z-index: 0; }
 .flying { position: fixed; z-index: 8; margin: 0 !important; pointer-events: none; will-change: transform; }
 
+.check { padding: 0 var(--s4) var(--s3); } .check a { color: inherit; text-underline-offset: 3px; } .check iframe { display: block; width: 100%; height: 56px; border: 0; margin-top: var(--s2); color-scheme: normal; } .answer { display: flex; gap: var(--s2); margin-top: var(--s2); }
+
 /* writing */
 #dock { position: sticky; bottom: 0; z-index: 10; margin-inline: calc(var(--s4) * -1); padding: 0 var(--s3) calc(var(--s3) + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--page) 72%, transparent); }
 .compose { background: var(--plate); border-radius: 26px; box-shadow: var(--lift); }

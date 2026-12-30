@@ -270,3 +270,76 @@ func TestWhatIsAskedOfALabel(t *testing.T) {
 		}
 	}
 }
+
+// With what the owner knows about it: each food, its amount, its energy and protein, and what is only said about a food nobody knows.
+func filled(m Message) string {
+	var out []string
+	for _, e := range m.Entries {
+		for _, i := range e.Items {
+			if i.Food == nil {
+				s := "?" + i.Raw
+				for _, k := range []string{"kcal", "p", "c", "f", "fib"} {
+					if v, ok := i.Claim[k]; ok {
+						s += fmt.Sprintf(" %s=%g", k, math.Round(v))
+					}
+				}
+				out = append(out, s)
+				continue
+			}
+			s := i.Food.ID
+			if i.Score < Sure {
+				s = "~" + s
+			}
+			n := i.Per().Of(i.Grams)
+			out = append(out, fmt.Sprintf("%s %g %s, %.0f kcal, %.0f g", s, i.Qty, i.Unit, n[food.Kcal], n[food.Protein]))
+		}
+	}
+	return strings.Join(out, " | ")
+}
+
+func TestWhatTheOwnerSaysIsInIt(t *testing.T) {
+	for text, want := range map[string]string{
+		"yoga bar 20g protein":                       "protein-bar 1 piece, 260 kcal, 20 g",
+		"1 yoga bar with 20g protein":                "protein-bar 1 piece, 260 kcal, 20 g",
+		"yoga bar protein 20g":                       "protein-bar 1 piece, 260 kcal, 20 g",
+		"yoga bar 20 protein":                        "protein-bar 1 piece, 260 kcal, 20 g",
+		"20g protein yoga bar":                       "protein-bar 1 piece, 260 kcal, 20 g",
+		"yoga bar, 20 grams of protien, 250 kcal":    "protein-bar 1 piece, 250 kcal, 20 g",
+		"yoga bar (20g protein, 250 calories)":       "protein-bar 1 piece, 250 kcal, 20 g",
+		"2 yoga bars 20g protein each":               "protein-bar 2 piece, 520 kcal, 40 g",
+		"2 yoga bars 20g protein":                    "protein-bar 2 piece, 440 kcal, 20 g",
+		"2 eggs 13g protein":                         "boiled-egg 2 piece, 145 kcal, 13 g",
+		"paneer 100g 18g protein":                    "paneer 100 g, 304 kcal, 18 g",
+		"bread 200 calories":                         "bread 1 slice, 200 kcal, 7 g",
+		"1 roti and 20g protein yoga bar":            "roti 1 piece, 102 kcal, 4 g | protein-bar 1 piece, 260 kcal, 20 g",
+		"yoga bar 20g protein and 1 roti":            "protein-bar 1 piece, 260 kcal, 20 g | roti 1 piece, 102 kcal, 4 g",
+		"breakfast yoga bar 20g protein, lunch roti": "protein-bar 1 piece, 260 kcal, 20 g | roti 1 piece, 102 kcal, 4 g",
+		"epigamia yogurt 15 g protein":               "~curd 1 katori, 131 kcal, 15 g",
+		"burmese parcel 500 kcal 20g protein":        "?burmese kcal=500 p=20",
+		"1 bar (21g protein, 200 kcal)":              "?bar kcal=200 p=21",
+		"oats 40g protein 5g":                        "oats-dry 40 g, 151 kcal, 5 g",
+		"curd 5g protein 3g fat 4g carbs":            "curd 1 katori, 63 kcal, 5 g",
+		"roti sabzi 10g protein":                     "roti 2 piece, 201 kcal, 7 g | mix-veg 1 katori, 141 kcal, 3 g",
+		// it says which kind, and that kind is not in the table
+		"high protein oats 20g protein": "~oats 1 bowl, 307 kcal, 20 g",
+		"2 slices protein bread":        "~bread 2 slice, 150 kcal, 5 g",
+		// a banana cannot have so much. Something was left out, or it is another food
+		"banana, 25g protein": "~banana 1 piece, 189 kcal, 25 g",
+		// here protein is the food
+		"1 scoop whey protein":       "whey 1 scoop, 116 kcal, 26 g",
+		"protein 25g":                "whey 25 g, 88 kcal, 20 g",
+		"25g protein powder":         "whey 25 g, 88 kcal, 20 g",
+		"1 scoop protein":            "whey 1 scoop, 116 kcal, 26 g",
+		"banana and 1 scoop protein": "banana 1 piece, 93 kcal, 1 g | whey 1 scoop, 116 kcal, 26 g",
+		"1 protein bar":              "protein-bar 1 piece, 228 kcal, 12 g",
+		"roti, 2 protein bars":       "roti 1 piece, 102 kcal, 4 g | protein-bar 2 piece, 456 kcal, 24 g",
+		"30g protein bar":            "protein-bar 30 g, 114 kcal, 6 g",
+		"roti and protein shake":     "roti 1 piece, 102 kcal, 4 g | whey 1 scoop, 116 kcal, 26 g",
+		// more protein than there is food cannot be meant like that
+		"boiled egg 90g protein": "~boiled-egg 1 piece, 72 kcal, 6 g",
+	} {
+		if got := filled(Parse(table, text, now)); got != want {
+			t.Errorf("%q\n got %s\nwant %s", text, got, want)
+		}
+	}
+}

@@ -22,7 +22,7 @@ import (
 )
 
 const (
-	version = "1.1.1"
+	version = "1.2.0"
 	port    = "8769"
 	https   = "8445"
 )
