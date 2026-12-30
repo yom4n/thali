@@ -21,6 +21,7 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 
 	"thali/internal/food"
+	"thali/internal/usage"
 )
 
 // Keys of the AI services. One is enough.
@@ -69,6 +70,7 @@ type Brain struct {
 	Claude string         // addresses, for tests
 	Gemini string
 	Now    func() time.Time
+	Book   *usage.Book // every request to Gemini is counted there, when there is one
 }
 
 type off struct {
@@ -83,7 +85,7 @@ const (
 )
 
 // Best first. All have a free tier with a limit of its own, so the next one takes over when one is used up.
-var geminiModels = []string{"gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite"}
+var GeminiModels = []string{"gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite"}
 
 func New(k Keys) *Brain {
 	return &Brain{keys: k, off: map[string]off{}, Gemini: "https://generativelanguage.googleapis.com", Now: time.Now}
@@ -415,7 +417,7 @@ func (b *Brain) gemini(ctx context.Context, key, q string) (string, *Web, error)
 		return out
 	}
 	err := error(Off("Gemini's limit is used up for now."))
-	for _, model := range geminiModels {
+	for _, model := range GeminiModels {
 		if b.resting(model) {
 			continue
 		}
@@ -461,19 +463,35 @@ func (b *Brain) post(ctx context.Context, key, model string, body []byte) (strin
 	}
 	r.Header.Set("Content-Type", "application/json")
 	r.Header.Set("x-goog-api-key", key) // in no address, so in no log
+	note := func(sent, got int64, ok bool) {
+		if b.Book != nil {
+			b.Book.Note(model, sent, got, ok)
+		}
+	}
 	resp, err := http.DefaultClient.Do(r)
 	if err != nil {
+		note(0, 0, false)
 		return "", nil, 0, errors.New("Gemini could not be reached")
 	}
 	defer resp.Body.Close()
 	got, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if resp.StatusCode != 200 {
+		note(0, 0, false)
+		if day, most := usage.Refused(got); resp.StatusCode == 429 && day && b.Book != nil && !bytes.Contains(body, []byte(`"google_search"`)) { // a search has a limit of its own
+			b.Book.UsedUp(model, most)
+		}
 		if resp.StatusCode == 400 && regexp.MustCompile(`(?i)API_KEY_INVALID|API key (not valid|expired)`).Match(got) {
 			return "", nil, 400, errors.New("the Gemini key is not valid")
 		}
 		return "", nil, resp.StatusCode, fmt.Errorf("Gemini answered with an error (%d)", resp.StatusCode)
 	}
 	var a struct {
+		Usage struct {
+			Prompt   int64 `json:"promptTokenCount"`
+			Answer   int64 `json:"candidatesTokenCount"`
+			Thoughts int64 `json:"thoughtsTokenCount"`
+			Tools    int64 `json:"toolUsePromptTokenCount"`
+		} `json:"usageMetadata"`
 		Candidates []struct {
 			FinishReason string
 			Grounding    grounding `json:"groundingMetadata"`
@@ -485,7 +503,9 @@ func (b *Brain) post(ctx context.Context, key, model string, body []byte) (strin
 			}
 		}
 	}
-	if json.Unmarshal(got, &a) != nil || len(a.Candidates) == 0 || a.Candidates[0].FinishReason != "STOP" {
+	bad := json.Unmarshal(got, &a) != nil
+	note(a.Usage.Prompt+a.Usage.Tools, a.Usage.Answer+a.Usage.Thoughts, true) // an answer that is cut off counts as well
+	if bad || len(a.Candidates) == 0 || a.Candidates[0].FinishReason != "STOP" {
 		return "", nil, 200, errors.New("Gemini did not finish its answer")
 	}
 	var out strings.Builder

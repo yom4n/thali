@@ -26,7 +26,13 @@ func made(t *testing.T, k ai.Keys) *Server {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { st.Close() })
-	return &Server{Host: "home.example.ts.net", Port: "8445", Owner: "me@example.com", Version: "t", Store: st, Table: food.New(), Brain: ai.New(k)}
+	book, err := st.Usage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &Server{Host: "home.example.ts.net", Port: "8445", Owner: "me@example.com", Version: "t", Store: st, Table: food.New(), Brain: ai.New(k), Usage: book}
+	book.App, book.Models, book.Key, s.Brain.Book = "Thali", ai.GeminiModels, func() string { return k.Gemini }, book
+	return s
 }
 
 func ask(s *Server, method, path, body string, change func(*http.Request)) *httptest.ResponseRecorder {

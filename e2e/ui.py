@@ -140,6 +140,9 @@ try:
         g.get_by_role("button", name="Yes, right: Mohinga").click(); expect(g.locator(".check")).to_have_count(0); box.click(); box.fill("2 bowl mohinga"); expect(g.locator(".preview")).to_contain_text("1,050"); box.fill(""); step("after a yes it is known")
         box.click(); box.fill("laphet thoke"); box.press("Enter"); expect(g.locator(".check iframe")).to_have_count(1, timeout=6000)  # left open, for the look at everything
 
+        # what the AI was asked, and how much is left
+        g.evaluate("location.hash='#/'"); gem = g.locator("#top .gu-btn"); expect(gem).to_contain_text("used"); gem.click(); expect(g.get_by_role("heading", name="Gemini usage")).to_be_visible(); expect(g.locator(".gu-big")).to_contain_text("used today"); f = g.locator("form.gu-card"); f.get_by_label("Helium").fill("250"); f.get_by_role("button", name="Save the limits").click(); expect(g.locator(".gu-big")).to_contain_text("of 250 requests left today"); expect(g.locator(".gu-table")).to_contain_text("Thali"); g.get_by_role("button", name="Back to the day").click(); expect(gem).to_contain_text("left"); step("the button says how much of the Gemini key is left, and leads to what used it")
+
         # everything can be reached and read
         axe = pathlib.Path(os.environ.get("AXE") or R / "node_modules/axe-core/axe.min.js")
         if not axe.is_file(): print("left   axe, which finds what is hard to reach or read: npm install axe-core, or say in AXE where axe.min.js is")
@@ -147,7 +150,7 @@ try:
             src = axe.read_text(encoding="utf-8")
             for mode in ("light", "dark"):
                 g.emulate_media(color_scheme=mode); g.wait_for_timeout(500)
-                for where, go in (("the day", lambda: g.evaluate("location.hash='#/'")), ("over time", lambda: g.evaluate("location.hash='#/trends'")), ("settings", lambda: g.evaluate("location.hash='#/settings'"))):
+                for where, go in (("the day", lambda: g.evaluate("location.hash='#/'")), ("over time", lambda: g.evaluate("location.hash='#/trends'")), ("settings", lambda: g.evaluate("location.hash='#/settings'")), ("Gemini usage", lambda: g.evaluate("location.hash='#/usage'"))):
                     go(); g.wait_for_timeout(1500); cdp.send("Runtime.evaluate", {"expression": src}); r = cdp.send("Runtime.evaluate", {"expression": "axe.run().then(r => JSON.stringify(r.violations.map(v => v.id + ': ' + v.nodes.slice(0,3).map(n => n.target + ' ' + (n.any[0]?.message || '')).join(' | '))))", "awaitPromise": True, "returnByValue": True})
                     v = json.loads(r["result"]["value"]); bad.extend(f"axe, {where}, {mode}: {x}" for x in v)
             step("axe looked at every page, light and dark")

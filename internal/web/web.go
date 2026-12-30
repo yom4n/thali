@@ -29,6 +29,7 @@ import (
 	"thali/internal/label"
 	"thali/internal/parse"
 	"thali/internal/store"
+	"thali/internal/usage"
 )
 
 //go:embed static
@@ -44,8 +45,10 @@ type Server struct {
 	Table      *food.Table
 	Brain      *ai.Brain
 	Labels     *label.Shelf // what is printed on packs, or nil
+	Usage      *usage.Book  // what Gemini was asked, by this program and by others that share the key
 	Default    ai.Keys      // from the environment, until one is entered in Settings
 	Apps       string       // a page with the owner's other apps, for a link in Settings; usually empty
+	Told       func() any   // how it went with new versions; may be nil
 
 	mu    sync.Mutex
 	watch map[chan string]bool
@@ -137,6 +140,8 @@ func (s *Server) Handler() http.Handler {
 	on("GET /api/settings", s.settings)
 	on("PUT /api/targets", s.setTargets)
 	on("PUT /api/ai", s.setAI)
+	on("GET /api/usage", s.usage)
+	on("PUT /api/usage", s.setLimits)
 	api.HandleFunc("GET /api/live", s.live)
 	api.HandleFunc("GET /api/diary.csv", s.export)
 	api.HandleFunc("GET /api/item/{id}/searches", s.searches)
@@ -149,6 +154,17 @@ func (s *Server) Handler() http.Handler {
 		if r.URL.Path == "/healthz" {
 			h.Set("Content-Type", "application/json")
 			json.NewEncoder(w).Encode(map[string]any{"ok": true, "app": "thali", "version": s.Version, "build": s.Build})
+			return
+		}
+		if r.URL.Path == "/usage.json" && r.Method == http.MethodGet && usage.Here(r) { // numbers for the other programs on this computer
+			own, err := s.Usage.Own()
+			if err != nil {
+				http.Error(w, "Not now", http.StatusServiceUnavailable)
+				return
+			}
+			h.Set("Content-Type", "application/json")
+			h.Set("Cache-Control", "no-store")
+			json.NewEncoder(w).Encode(own)
 			return
 		}
 		read := r.Method == http.MethodGet || r.Method == http.MethodHead
@@ -1172,7 +1188,11 @@ func (s *Server) settings(r *http.Request) (any, error) {
 			return nil, err
 		}
 	}
-	return map[string]any{"targets": s.targets(), "ai": map[string]any{"who": who, "problem": why, "search": s.Brain.Searches(), "spare": s.Default.Claude != "" || s.Default.Gemini != ""}, "apps": s.Apps, "usual": usual, "version": s.Version, "build": s.Build}, nil
+	var told any
+	if s.Told != nil {
+		told = s.Told()
+	}
+	return map[string]any{"update": told, "targets": s.targets(), "ai": map[string]any{"who": who, "problem": why, "search": s.Brain.Searches(), "spare": s.Default.Claude != "" || s.Default.Gemini != ""}, "apps": s.Apps, "usual": usual, "version": s.Version, "build": s.Build}, nil
 }
 
 func (s *Server) setTargets(r *http.Request) (any, error) {
@@ -1226,6 +1246,17 @@ func (s *Server) setAI(r *http.Request) (any, error) {
 	s.Brain.Use(s.Keys())
 	who, why := s.Brain.State()
 	return map[string]any{"who": who, "problem": why, "search": s.Brain.Searches()}, nil
+}
+
+func (s *Server) usage(r *http.Request) (any, error) { return s.Usage.All(r.Context()) }
+
+// setLimits takes what the owner read in Google AI Studio.
+func (s *Server) setLimits(r *http.Request) (any, error) {
+	var q struct{ Limits map[string]*int64 }
+	if json.NewDecoder(r.Body).Decode(&q) != nil || s.Usage.SetLimits(q.Limits) != nil {
+		return nil, bad("A limit is a number, such as 250.")
+	}
+	return s.Usage.All(r.Context())
 }
 
 // export gives the whole diary as a table for a spreadsheet.

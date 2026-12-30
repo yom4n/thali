@@ -15,6 +15,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"thali/internal/food"
+	"thali/internal/usage"
 )
 
 // Entry is one message about one meal.
@@ -110,6 +111,9 @@ func Open(dir string) (*Store, error) {
 }
 
 func (s *Store) Close() error { return s.db.Close() }
+
+// Usage is the book of what the AI was asked, in the same file.
+func (s *Store) Usage() (*usage.Book, error) { return usage.Open(s.db) }
 
 func (s *Store) tx(do func(*sql.Tx) error) error {
 	t, err := s.db.Begin()

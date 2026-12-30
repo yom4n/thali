@@ -46,6 +46,8 @@ Do these steps:
 
 **To update Thali:** Enter `git pull`. Then enter the last two commands again.
 
+**To update Thali automatically:** Enter `sudo ./thali install --follow`. Then Thali looks at this repository each minute and installs each new version. If a new version does not start, the version before it starts again. Use this function only if you trust this repository. To stop this function, enter `sudo ./thali follow off`.
+
 **To remove Thali:** Enter `sudo ./thali uninstall`.
 
 These two procedures do not delete your diary.
@@ -75,7 +77,9 @@ Thali shows you the answer and asks you if it is correct. Select **Yes, right** 
 
 If you do not add a key, you must enter the values.
 
-We did not do a test of this function with a real key.
+The button at the top shows how many Gemini requests remain today. Tap it to see the requests and the tokens. Google does not send its limits to programs. Thus, you must enter your limits on that page one time.
+
+We did not do a test of these functions with a real key.
 
 ## Privacy
 

@@ -9,8 +9,11 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
+
+	"thali/internal/keep"
 )
 
 const (
@@ -20,6 +23,7 @@ const (
 	rules   = "/etc/thali.json"
 	secrets = "/etc/thali-ai.env" // optional: an AI key, instead of entering it in Settings. systemd hands it to the service
 	diary   = "/var/lib/private/thali"
+	home    = "https://github.com/yom4n/thali" // where new versions are
 )
 
 // It runs as a user of its own that owns nothing, and sees neither the home folders nor the data of other programs.
@@ -78,15 +82,34 @@ func root() error {
 	return nil
 }
 
+// itself is how it keeps up with new versions, when that is wanted.
+var itself = keep.App{Name: "thali", Title: "Thali", Program: program, Pkg: ".", Paths: []string{".", ":!docs", ":!e2e", ":!install", ":!tools", ":!README.md"}, Unit: service, Up: answers, Build: func() string { _, _, b := asks(); return b }}
+
+func asks() (app, version, build string) {
+	r, err := (&http.Client{Timeout: 3 * time.Second}).Get("http://127.0.0.1:" + port + "/healthz")
+	if err != nil {
+		return
+	}
+	defer r.Body.Close()
+	var x struct{ App, Version, Build string }
+	json.NewDecoder(r.Body).Decode(&x)
+	return x.App, x.Version, x.Build
+}
+
+// answers waits until that version answers, or any version when none is named.
+func answers(wanted string, most time.Duration) bool {
+	for end := time.Now().Add(most); time.Now().Before(end); time.Sleep(300 * time.Millisecond) {
+		if a, _, b := asks(); a == "thali" && (wanted == "" || b == wanted) {
+			return true
+		}
+	}
+	return false
+}
+
 func up(most time.Duration) bool {
 	for end := time.Now().Add(most); time.Now().Before(end); time.Sleep(300 * time.Millisecond) {
-		if r, err := http.Get("http://127.0.0.1:" + port + "/healthz"); err == nil {
-			var x struct{ App, Version, Build string }
-			json.NewDecoder(r.Body).Decode(&x)
-			r.Body.Close()
-			if x.App == "thali" && x.Version == version && x.Build == build {
-				return true
-			}
+		if a, v, b := asks(); a == "thali" && v == version && b == build {
+			return true
 		}
 	}
 	return false
@@ -119,14 +142,47 @@ func shared() (string, error) {
 	return s.TCP[https].TCPForward, nil
 }
 
+// wishes is what can be said to "install".
+type wishes struct {
+	apps   string   // a page to link to
+	share  []string // other programs here that use the same Gemini key
+	follow bool     // install new versions by itself
+}
+
+func wish(args []string) (w wishes, err error) {
+	for i := 0; i < len(args); i++ {
+		switch {
+		case args[i] == "--follow":
+			w.follow = true
+		case args[i] == "--share" && i+1 < len(args):
+			i++
+			for _, p := range strings.Split(args[i], ",") {
+				if n, err := strconv.Atoi(p); err != nil || n < 1 || n > 65535 {
+					return w, fmt.Errorf("%s is no number of a port, such as 8765.", p)
+				}
+				w.share = append(w.share, "http://127.0.0.1:"+p)
+			}
+		case strings.HasPrefix(args[i], "-") || w.apps != "":
+			return w, fmt.Errorf("%s is not understood. See: thali", args[i])
+		default:
+			w.apps = args[i]
+		}
+	}
+	return w, nil
+}
+
+// before is what was said the last time.
+func before() (had config) {
+	if b, err := os.ReadFile(rules); err == nil {
+		json.Unmarshal(b, &had)
+	}
+	return
+}
+
 // page keeps the link to the owner's other apps, unless a new one is given.
 func page(apps string) (string, error) {
 	if apps == "" {
-		var had config
-		if b, err := os.ReadFile(rules); err == nil {
-			json.Unmarshal(b, &had)
-		}
-		return had.Apps, nil
+		return before().Apps, nil
 	}
 	if u, err := url.Parse(apps); err != nil || u.Scheme != "https" && u.Scheme != "http" || u.Host == "" {
 		return "", fmt.Errorf("%s is no address of a page. It starts with https://", apps)
@@ -134,7 +190,7 @@ func page(apps string) (string, error) {
 	return apps, nil
 }
 
-func install(apps string) error {
+func install(w wishes) error {
 	if err := root(); err != nil {
 		return err
 	}
@@ -167,8 +223,11 @@ func install(apps string) error {
 	if there != "" && there != mine {
 		return fmt.Errorf("Tailscale already shares something else at port %s (%s). Nothing was changed.", https, there)
 	}
-	if c.Apps, err = page(apps); err != nil {
+	if c.Apps, err = page(w.apps); err != nil {
 		return err
+	}
+	if c.Share = w.share; len(c.Share) == 0 {
+		c.Share = before().Share
 	}
 
 	fmt.Println("Copying the program ...")
@@ -226,6 +285,15 @@ func install(apps string) error {
 			return errors.New("Tailscale did not accept that. Try: sudo tailscale serve --bg --https=" + https + " " + mine)
 		}
 	}
+	if w.follow || itself.Follows() { // again when it did before: the part that has rights comes from this version too
+		from := home
+		if r := os.Getenv("THALI_REPO"); r != "" { // a copy of your own
+			from = r
+		}
+		if err := itself.On(from, ""); err != nil {
+			return err
+		}
+	}
 	fmt.Printf("\nThali is on:\n\n  https://%s:%s\n\n", c.Host, https)
 	return nil
 }
@@ -237,6 +305,7 @@ func uninstall() error {
 	if there, err := shared(); err == nil && there == "http://127.0.0.1:"+port {
 		run("tailscale", "serve", "--https="+https, "off")
 	}
+	itself.Off()
 	run("systemctl", "disable", "--now", "thali")
 	for _, f := range []string{unit, rules, secrets, program, program + ".old", folder} {
 		os.Remove(f)

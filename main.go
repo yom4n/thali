@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -22,7 +23,7 @@ import (
 )
 
 const (
-	version = "1.2.0"
+	version = "1.3.0"
 	port    = "8769"
 	https   = "8445"
 )
@@ -30,9 +31,10 @@ const (
 var build = "" // the commit, set when it is built
 
 type config struct {
-	Host  string `json:"host"`           // this computer on Tailscale
-	Owner string `json:"owner"`          // the only account that may open it
-	Apps  string `json:"apps,omitempty"` // a page to link to from Settings
+	Host  string   `json:"host"`            // this computer on Tailscale
+	Owner string   `json:"owner"`           // the only account that may open it
+	Apps  string   `json:"apps,omitempty"`  // a page to link to from Settings
+	Share []string `json:"share,omitempty"` // other programs on this computer that use the same Gemini key and count it in the same way
 }
 
 func serve(c config, dir, at string, local bool, k ai.Keys) error {
@@ -45,9 +47,16 @@ func serve(c config, dir, at string, local bool, k ai.Keys) error {
 	if err := st.Teach(table); err != nil {
 		return err
 	}
-	s := &web.Server{Host: c.Host, Port: https, Owner: c.Owner, Local: local, Version: version, Build: build, Store: st, Table: table, Default: k, Apps: c.Apps, Brain: ai.New(ai.Keys{}), Labels: label.New()}
+	s := &web.Server{Host: c.Host, Port: https, Owner: c.Owner, Local: local, Version: version, Build: build, Store: st, Table: table, Default: k, Apps: c.Apps, Told: func() any { return itself.Said() }, Brain: ai.New(ai.Keys{}), Labels: label.New()}
 	s.Brain.Use(s.Keys())
+	if s.Usage, err = st.Usage(); err != nil {
+		return err
+	}
+	s.Usage.App, s.Usage.Tint, s.Usage.Models, s.Usage.Others = "Thali", 3, ai.GeminiModels, c.Share
+	s.Usage.Key = func() string { return s.Keys().Gemini }
+	s.Brain.Book = s.Usage
 	if local {
+		s.Usage.Others = strings.Fields(os.Getenv("THALI_SHARE"))
 		s.Brain.Claude = os.Getenv("THALI_CLAUDE")
 		if g := os.Getenv("THALI_GEMINI"); g != "" {
 			s.Brain.Gemini = g
@@ -122,17 +131,31 @@ func main() {
 		fmt.Println("http://" + at + "/   its diary is in " + dir)
 		err = serve(config{}, dir, at, true, keys())
 	case "install":
-		apps := ""
-		if len(os.Args) > 2 {
-			apps = os.Args[2]
+		var w wishes
+		if w, err = wish(os.Args[2:]); err == nil {
+			err = install(w)
 		}
-		err = install(apps)
+	case "unit": // how it wants to be started
+		fmt.Print(service)
+	case "update-look":
+		err = itself.Look()
+	case "update-place":
+		err = itself.Place()
+	case "follow":
+		if len(os.Args) == 3 && os.Args[2] == "off" {
+			if err = root(); err == nil {
+				itself.Off()
+				fmt.Println("It installs nothing by itself any more.")
+			}
+		} else {
+			fmt.Println("thali follow off     install no more new versions by itself (with sudo)")
+		}
 	case "uninstall":
 		err = uninstall()
 	case "version":
 		fmt.Println(version, build)
 	default:
-		fmt.Println("thali install     set it up on this Linux computer, or bring it up to date (with sudo)\n                  thali install https://...  also links to that page from Settings\nthali uninstall   remove it, but keep the diary (with sudo)\nthali try         look at it on this computer, with a diary of its own")
+		fmt.Println("thali install     set it up on this Linux computer, or bring it up to date (with sudo)\n                    https://...        also link to that page from Settings\n                    --follow           and install new versions from GitHub by itself, every minute\n                    --share 8765,8766  other programs here that use the same Gemini key\nthali follow off  install no more new versions by itself (with sudo)\nthali uninstall   remove it, but keep the diary (with sudo)\nthali try         look at it on this computer, with a diary of its own")
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
