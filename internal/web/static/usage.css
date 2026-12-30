@@ -4,7 +4,7 @@
 [data-mode="dark"] { --gu-1: #338ced; --gu-2: #e76624; --gu-3: #00a888; }
 [data-tint="1"] { --tint: var(--gu-1); } [data-tint="2"] { --tint: var(--gu-2); } [data-tint="3"] { --tint: var(--gu-3); }
 .gu-btn { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; font-size: 0.875rem; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; border-radius: 22px; -webkit-tap-highlight-color: transparent; }
-.gu-btn b { font-weight: 650; font-variant-numeric: tabular-nums; } .gu-btn:active { background: color-mix(in oklab, currentColor 12%, transparent); }
+.gu-count { font-weight: 650; font-variant-numeric: tabular-nums; } .gu-btn:active { background: color-mix(in oklab, currentColor 12%, transparent); }
 .gu-ring { width: 20px; height: 20px; flex: none; fill: none; stroke-width: 3; transform: rotate(-90deg); } .gu-track { stroke: currentColor; opacity: 0.25; } .gu-arc { stroke: currentColor; stroke-linecap: butt; }
 .gu-btn[data-low] { color: var(--gu-low); }
 .gu, .gu-live { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); } .gu.gu section { margin: 0; } .gu p, .gu ul, .gu table { margin: 0; padding: 0; } .gu ul { list-style: none; }

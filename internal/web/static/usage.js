@@ -40,18 +40,22 @@ function ring(part) {
 /** The button. It asks again every minute, when the app comes back to the front, and a moment after `poke()`. */
 export function usageButton({ read, href, open }) {
   const text = make('span', { class: 'gu-text' }), node = make(href ? 'a' : 'button', { class: 'gu-btn', href, type: href ? null : 'button', onclick: open }, text);
+  let shown;
   const draw = x => {
+    const now = x ? `${x.any_key} ${x.left} ${x.most} ${x.used}` : '';
+    if (now === shown) return;                                                               // nothing to paint
+    shown = now;
     if (!x) { node.setAttribute('aria-label', 'Gemini usage'); node.replaceChildren(ring(0), make('span', { class: 'gu-text' }, 'Gemini')); return; }
     const known = x.left !== null, low = known && (x.left === 0 || x.left < x.most * 0.15);
     node.toggleAttribute('data-low', low);
     node.setAttribute('aria-label', !x.any_key ? 'Gemini usage' : known ? `Gemini: ${whole(x.left)} of ${count(x.most, 'request')} left today` : `Gemini: ${count(x.used, 'request')} used today, limit not entered yet`);
-    node.replaceChildren(ring(known && x.most ? x.left / x.most : 0), make('span', { class: 'gu-text' }, !x.any_key ? 'Gemini' : [make('b', null, short(known ? x.left : x.used)), make('span', { class: 'gu-word' }, known ? ' left' : ' used')]));
+    node.replaceChildren(ring(known && x.most ? x.left / x.most : 0), make('span', { class: 'gu-text' }, !x.any_key ? 'Gemini' : [make('span', { class: 'gu-count' }, short(known ? x.left : x.used)), make('span', { class: 'gu-word' }, known ? ' left' : ' used')]));
   };
   const ask = () => { if (!document.hidden) pull(read).catch(() => {}); };
   draw(last); watchers.add(draw); ask();
   setInterval(ask, 60000);
   document.addEventListener('visibilitychange', () => { if (Date.now() - asked > 5000) ask(); });
-  node.poke = () => { clearTimeout(soon); soon = setTimeout(ask, 2500); };
+  node.poke = () => { clearTimeout(soon); soon = setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(ask, { timeout: 5000 }) : ask()), 2500); };
   return node;
 }
 
